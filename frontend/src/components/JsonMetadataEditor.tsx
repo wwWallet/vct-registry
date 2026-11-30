@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { useEffect, useRef, useState } from 'react';
 import JSONEditor, { type ValidationError } from 'jsoneditor';
 import 'jsoneditor/dist/jsoneditor.css';
@@ -13,8 +15,8 @@ interface JsonMetadataEditorProps {
 	onTouched: () => void;
 }
 
-function validationMessage(entry: unknown): string {
-	if (!entry || typeof entry !== 'object') return 'Metadata validation failed.';
+function validationMessage(entry: unknown, t: TFunction): string {
+	if (!entry || typeof entry !== 'object') return t('editor.validationFailed');
 	const candidate = entry as {
 		message?: unknown;
 		dataPath?: unknown;
@@ -30,7 +32,7 @@ function validationMessage(entry: unknown): string {
 			? candidate.message
 			: typeof candidate.error?.message === 'string' && candidate.error.message
 				? candidate.error.message
-				: 'Metadata validation failed.';
+				: t('editor.validationFailed');
 	// jsoneditor replaces the newlines in parse errors with <br> tags.
 	const message = rawMessage.replace(/<br\s*\/?>/gi, '\n');
 	const rawPath =
@@ -39,7 +41,8 @@ function validationMessage(entry: unknown): string {
 		const path = rawPath.replace(/^[./]+/, '').replaceAll('/', '.');
 		return `${path}: ${message}`;
 	}
-	if (typeof candidate.line === 'number') return `Line ${candidate.line}: ${message}`;
+	if (typeof candidate.line === 'number')
+		return t('editor.line', { line: candidate.line, message });
 	return message;
 }
 
@@ -51,6 +54,9 @@ export function JsonMetadataEditor({
 	onValidationChange,
 	onTouched,
 }: JsonMetadataEditorProps) {
+	const { i18n, t } = useTranslation();
+	// Keep the same editor instance across language changes, including its unsaved text.
+	const instance = useRef(i18n).current;
 	const containerRef = useRef<HTMLDivElement>(null);
 	const [setupError, setSetupError] = useState('');
 
@@ -62,13 +68,13 @@ export function JsonMetadataEditor({
 		let validationRevision = 0;
 		setSetupError('');
 		onChange(undefined);
-		onValidationChange(['Validating metadata…']);
+		onValidationChange([instance.t('editor.validating')]);
 
 		// Publish the initial value and validation result through the same path as typing.
 		function reportContent() {
 			if (disposed || !editor) return;
 			const revision = ++validationRevision;
-			onValidationChange(['Validating metadata…']);
+			onValidationChange([instance.t('editor.validating')]);
 			try {
 				onChange(editor.get() as TypeMetadata);
 			} catch {
@@ -78,15 +84,21 @@ export function JsonMetadataEditor({
 				.validate()
 				.then((errors) => {
 					if (!disposed && revision === validationRevision) {
-						onValidationChange(errors.map(validationMessage));
+						onValidationChange(
+							errors.map((entry) =>
+								validationMessage(entry, instance.t.bind(instance)),
+							),
+						);
 					}
 				})
 				.catch(() => {
 					if (!disposed && revision === validationRevision) {
-						onValidationChange(['The metadata could not be validated.']);
+						onValidationChange([instance.t('editor.cannotValidate')]);
 					}
 				});
 		}
+
+		instance.on('languageChanged', reportContent);
 
 		void getMetadataSchema(format)
 			.then((schema) => {
@@ -106,7 +118,7 @@ export function JsonMetadataEditor({
 							) {
 								errors.push({
 									path: [format === 'mso_mdoc' ? 'doctype' : 'vct'],
-									message: 'The type metadata identifier cannot be changed.',
+									message: instance.t('editor.cannotChangeIdentifier'),
 								});
 							}
 							return errors;
@@ -123,26 +135,33 @@ export function JsonMetadataEditor({
 			.catch((reason: unknown) => {
 				if (!disposed) {
 					setSetupError(
-						reason instanceof Error
-							? reason.message
-							: 'Failed to initialize the JSON editor.',
+						reason instanceof Error ? reason.message : instance.t('editor.initFailed'),
 					);
-					onValidationChange(['The JSON editor could not be initialized.']);
+					onValidationChange([instance.t('editor.cannotInitialize')]);
 				}
 			});
 
 		return () => {
 			disposed = true;
+			instance.off('languageChanged', reportContent);
 			editor?.destroy();
 		};
-	}, [initialValue, format, onChange, onValidationChange, onTouched, originalIdentifier]);
+	}, [
+		initialValue,
+		format,
+		onChange,
+		onValidationChange,
+		onTouched,
+		originalIdentifier,
+		instance,
+	]);
 
 	return (
 		<>
 			<div
 				ref={containerRef}
 				className="react-jsoneditor"
-				aria-label="Metadata JSON editor"
+				aria-label={t('editor.ariaLabel')}
 			/>
 			{setupError && (
 				<p className="mt-2 mb-0 text-sm text-vct-danger" role="alert">

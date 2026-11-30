@@ -1,3 +1,4 @@
+import { i18n } from './i18n/index';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { getAllMetadata } from './api/client';
 import type { TypeMetadata } from './types';
@@ -23,7 +24,7 @@ export function useRegistryMetadata() {
 			if (isLatest()) setMetadata([...entries].reverse());
 		} catch (reason) {
 			if (isLatest()) {
-				setError(reason instanceof Error ? reason.message : 'Failed to load metadata.');
+				setError(reason instanceof Error ? reason.message : i18n.t('errors.load'));
 			}
 		} finally {
 			if (isLatest()) setLoading(false);

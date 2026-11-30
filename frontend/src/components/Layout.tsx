@@ -21,10 +21,10 @@ export function Layout() {
 				{t('nav.skipToContent')}
 			</a>
 			<header
-				className="header border-b border-[var(--vct-border)] bg-[linear-gradient(180deg,rgba(255,255,255,.95)_0%,rgba(243,248,250,.92)_100%)] px-5 py-4 backdrop-blur-[10px] max-[680px]:px-4 max-[680px]:py-3 max-[520px]:px-3 max-[520px]:py-2.5"
+				className="header border-b border-[var(--vct-border)] bg-[linear-gradient(180deg,rgba(255,255,255,.95)_0%,rgba(243,248,250,.92)_100%)] px-5 py-4 backdrop-blur-[10px] max-[860px]:px-4 max-[860px]:py-3 max-[520px]:px-3 max-[520px]:py-2.5"
 				role="banner"
 			>
-				<div className="header-inner mx-auto grid max-w-267.5 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 max-[680px]:grid-cols-[minmax(0,1fr)_auto] max-[680px]:gap-y-2.5 max-[520px]:gap-2.5">
+				<div className="header-inner mx-auto grid max-w-267.5 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-3 max-[860px]:grid-cols-[minmax(0,1fr)_auto] max-[860px]:gap-y-2.5 max-[520px]:gap-2.5">
 					<div className="min-w-0">
 						<NavLink
 							className="flex min-w-0 items-center gap-3 no-underline max-[520px]:gap-2.25"
@@ -46,7 +46,7 @@ export function Layout() {
 						</NavLink>
 					</div>
 					<nav
-						className="header-nav flex min-w-0 flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 justify-self-center max-[680px]:col-span-2 max-[680px]:row-start-2 max-[680px]:w-full max-[520px]:justify-start max-[520px]:flex-nowrap max-[520px]:gap-3.5 max-[520px]:overflow-x-auto max-[520px]:px-0.5 max-[520px]:pb-1.5"
+						className="header-nav flex min-w-0 flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 justify-self-center max-[860px]:col-span-2 max-[860px]:row-start-2 max-[860px]:w-full max-[520px]:justify-start max-[520px]:flex-nowrap max-[520px]:gap-3.5 max-[520px]:overflow-x-auto max-[520px]:px-0.5 max-[520px]:pb-1.5"
 						aria-label={t('nav.primary')}
 					>
 						<NavLink to="/" className={navClass} end>

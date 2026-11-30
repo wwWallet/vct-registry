@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth';
 import { login, logout } from '../api/client';
@@ -15,6 +16,7 @@ function focusMenuItem(menu: HTMLElement | null, index: number) {
 }
 
 export function AuthControls() {
+	const { t } = useTranslation();
 	const { auth, loginOpen, notice, updateAuth, openLogin, closeLogin } = useAuth();
 	const dialogRef = useRef<HTMLDialogElement>(null);
 	const formRef = useRef<HTMLFormElement>(null);
@@ -82,8 +84,8 @@ export function AuthControls() {
 
 	useEffect(() => {
 		if (!notice || auth.loggedIn) return;
-		setError(notice);
-	}, [auth.loggedIn, notice]);
+		setError(notice ? t('auth.sessionExpired') : '');
+	}, [auth.loggedIn, notice, t]);
 
 	async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
@@ -100,7 +102,7 @@ export function AuthControls() {
 			formElement.reset();
 			closeLogin();
 		} catch (reason) {
-			setError(reason instanceof Error ? reason.message : 'Login failed.');
+			setError(reason instanceof Error ? reason.message : t('auth.loginFailed'));
 		} finally {
 			setSubmitting(false);
 		}
@@ -112,7 +114,7 @@ export function AuthControls() {
 			await logout();
 			updateAuth({ loggedIn: false, username: '' });
 		} catch (reason) {
-			setError(reason instanceof Error ? reason.message : 'Logout failed.');
+			setError(reason instanceof Error ? reason.message : t('auth.logoutFailed'));
 			openLogin();
 		}
 	}
@@ -125,8 +127,8 @@ export function AuthControls() {
 						ref={menuToggleRef}
 						type="button"
 						className="grid size-10 cursor-pointer place-items-center rounded-full border border-[var(--vct-border)] bg-[var(--vct-surface-alt)] p-0 transition-[background-color,border-color,box-shadow,transform] duration-150 hover:-translate-y-px hover:border-[var(--vct-border-strong)] hover:bg-white focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[var(--vct-accent-ring)] aria-expanded:border-vct-accent aria-expanded:bg-white aria-expanded:ring-3 aria-expanded:ring-[var(--vct-accent-ring-soft)] max-[520px]:size-9.5"
-						title="Open user menu"
-						aria-label="Open user menu"
+						title={t('auth.menu')}
+						aria-label={t('auth.menu')}
 						aria-haspopup="menu"
 						aria-expanded={menuOpen}
 						onClick={() => setMenuOpen((open) => !open)}
@@ -150,10 +152,10 @@ export function AuthControls() {
 						>
 							<div className="px-3.5 pt-3 pb-2.5">
 								<p className="m-0 text-xs leading-[1.25] text-[var(--vct-text-muted)]">
-									Signed in as
+									{t('auth.signedInAs')}
 								</p>
 								<p className="mt-0.5 mb-0 truncate text-[.9rem] leading-[1.35] font-semibold text-[var(--vct-text)]">
-									{auth.username || 'User'}
+									{auth.username || t('auth.user')}
 								</p>
 							</div>
 							<div className="my-1.5 h-px bg-[var(--vct-border)]" />
@@ -163,7 +165,7 @@ export function AuthControls() {
 								role="menuitem"
 								onClick={() => void handleLogout()}
 							>
-								Log out
+								{t('auth.logout')}
 							</button>
 						</div>
 					)}
@@ -176,11 +178,11 @@ export function AuthControls() {
 						'px-5 hover:-translate-y-px max-[520px]:min-h-9.5 max-[520px]:px-3.5',
 					)}
 					onClick={() => {
-						setError(notice);
+						setError(notice ? t('auth.sessionExpired') : '');
 						openLogin();
 					}}
 				>
-					Login
+					{t('auth.login')}
 				</button>
 			)}
 
@@ -208,11 +210,11 @@ export function AuthControls() {
 							id="react-login-title"
 							className="mt-0 mr-0 mb-1 ml-0 text-[1.1rem] font-bold"
 						>
-							Login
+							{t('auth.login')}
 						</h2>
 					</div>
 					<label className="grid gap-1.5 text-[.85rem] text-[var(--vct-text-muted)]">
-						Username
+						{t('auth.username')}{' '}
 						<input
 							className="w-full rounded-lg border border-[var(--vct-border)] bg-white p-2.5 text-[.9rem] font-normal text-[var(--vct-text)] outline-none focus:border-vct-accent focus:ring-3 focus:ring-[var(--vct-accent-ring-soft)]"
 							name="username"
@@ -223,7 +225,7 @@ export function AuthControls() {
 						/>
 					</label>
 					<label className="grid gap-1.5 text-[.85rem] text-[var(--vct-text-muted)]">
-						Password
+						{t('auth.password')}{' '}
 						<input
 							className="w-full rounded-lg border border-[var(--vct-border)] bg-white p-2.5 text-[.9rem] font-normal text-[var(--vct-text)] outline-none focus:border-vct-accent focus:ring-3 focus:ring-[var(--vct-accent-ring-soft)]"
 							name="password"
@@ -246,14 +248,14 @@ export function AuthControls() {
 							className={buttonClass('secondary')}
 							onClick={closeLogin}
 						>
-							Cancel
+							{t('common.cancel')}
 						</button>
 						<button
 							type="submit"
 							className={buttonClass('primary', 'disabled:cursor-wait')}
 							disabled={submitting}
 						>
-							{submitting ? 'Signing in…' : 'Sign in'}
+							{submitting ? t('auth.signingIn') : t('auth.signIn')}
 						</button>
 					</div>
 				</form>
