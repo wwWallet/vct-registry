@@ -1,0 +1,12 @@
+{
+  "nav": {
+    "skipToContent": "Skip to main content",
+    "primary": "Primary",
+    "home": "Home",
+    "metadata": "Metadata",
+    "usage": "Usage"
+  },
+  "language": {
+    "label": "Language"
+  }
+}

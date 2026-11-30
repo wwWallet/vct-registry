@@ -1,5 +1,7 @@
 import { NavLink, Outlet } from 'react-router-dom';
 import { AuthControls } from './AuthControls';
+import { LanguageSelector } from './LanguageSelector';
+import { useTranslation } from 'react-i18next';
 
 const navClass = ({ isActive }: { isActive: boolean }) =>
 	`relative inline-flex min-h-8 items-center whitespace-nowrap bg-transparent px-1 py-1.5 text-base leading-[normal] no-underline transition-colors after:absolute after:right-1 after:bottom-[3px] after:left-1 after:h-0.5 after:origin-center after:rounded-full after:transition-transform ${
@@ -9,13 +11,14 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 	}`;
 
 export function Layout() {
+	const { t } = useTranslation();
 	return (
 		<div>
 			<a
 				className="absolute top-[-44px] left-3 z-50 rounded-lg bg-[var(--vct-text)] px-2.5 py-2 text-sm text-white no-underline transition-[top] focus:top-3"
 				href="#main-content"
 			>
-				Skip to main content
+				{t('nav.skipToContent')}
 			</a>
 			<header
 				className="header border-b border-[var(--vct-border)] bg-[linear-gradient(180deg,rgba(255,255,255,.95)_0%,rgba(243,248,250,.92)_100%)] px-5 py-4 backdrop-blur-[10px] max-[680px]:px-4 max-[680px]:py-3 max-[520px]:px-3 max-[520px]:py-2.5"
@@ -36,7 +39,7 @@ export function Layout() {
 								<p className="mb-0.5 text-[.72rem] font-bold tracking-[.08em] text-vct-accent uppercase">
 									wwWallet
 								</p>
-								<h1 className="m-0 text-[1.45rem] leading-[1.15] font-bold text-[var(--vct-text)]">
+								<h1 className="m-0 text-[1.45rem] leading-[1.15] font-bold text-[var(--vct-text)] max-[520px]:text-xl">
 									Registry
 								</h1>
 							</div>
@@ -44,20 +47,21 @@ export function Layout() {
 					</div>
 					<nav
 						className="header-nav flex min-w-0 flex-wrap items-center justify-center gap-x-3.5 gap-y-1.5 justify-self-center max-[680px]:col-span-2 max-[680px]:row-start-2 max-[680px]:w-full max-[520px]:justify-start max-[520px]:flex-nowrap max-[520px]:gap-3.5 max-[520px]:overflow-x-auto max-[520px]:px-0.5 max-[520px]:pb-1.5"
-						aria-label="Primary"
+						aria-label={t('nav.primary')}
 					>
 						<NavLink to="/" className={navClass} end>
-							Home
+							{t('nav.home')}
 						</NavLink>
 						<NavLink to="/metadata" className={navClass}>
-							Metadata
+							{t('nav.metadata')}
 						</NavLink>
 						<NavLink to="/usage" className={navClass}>
-							Usage
+							{t('nav.usage')}
 						</NavLink>
 					</nav>
 					<div className="flex min-w-0 items-center justify-self-end gap-2">
 						<AuthControls />
+						<LanguageSelector />
 					</div>
 				</div>
 			</header>
