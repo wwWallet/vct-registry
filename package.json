@@ -36,7 +36,7 @@
     "node": ">=24"
   },
   "scripts": {
-    "install": "yarn --cwd frontend install --frozen-lockfile",
+    "install": "node -e \"if (process.env.NODE_ENV !== 'production') require('node:child_process').execSync('yarn --cwd frontend install --frozen-lockfile', { stdio: 'inherit' })\"",
     "dev": "concurrently --names server,react \"yarn dev:server\" \"yarn dev:react\"",
     "dev:server": "ts-node-dev --respawn --transpile-only src/server.ts",
     "dev:react": "yarn --cwd frontend dev",
