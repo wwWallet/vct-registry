@@ -36,6 +36,7 @@
     "node": ">=24"
   },
   "scripts": {
+    "install": "yarn --cwd frontend install --frozen-lockfile",
     "dev": "concurrently --names server,react \"yarn dev:server\" \"yarn dev:react\"",
     "dev:server": "ts-node-dev --respawn --transpile-only src/server.ts",
     "dev:react": "yarn --cwd frontend dev",
