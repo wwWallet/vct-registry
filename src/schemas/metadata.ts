@@ -1,10 +1,19 @@
-import { MdocCredentialMetadataSchema, TypeMetadata } from 'wallet-common';
+import { CredentialMetadataSchema, SvgTemplateEntry, TypeMetadata } from 'wallet-common';
 import { z } from 'zod';
+
+const mdocDisplayEntry = CredentialMetadataSchema.shape.display.unwrap().element.extend({
+	rendering: z
+		.object({
+			svg_templates: z.array(SvgTemplateEntry.omit({ 'uri#integrity': true })).optional(),
+		})
+		.optional(),
+});
 
 export const MsoMdocTypeMetadata = z
 	.object({
 		doctype: z.string().nonempty('Doctype cannot be empty'),
-		...MdocCredentialMetadataSchema.shape,
+		...CredentialMetadataSchema.shape,
+		display: z.array(mdocDisplayEntry).optional(),
 	})
 	.strip() // remove unknown fields but don't error
 	.superRefine((val, ctx) => {
