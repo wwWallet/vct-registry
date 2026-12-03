@@ -6,8 +6,14 @@ import { createMetadata, getMetadataEntry, updateMetadata } from '../api/client'
 import { useAuth } from '../auth';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { JsonMetadataEditor } from '../components/JsonMetadataEditor';
-import { previewCaption, previews } from '../metadataPreview';
-import { metadataId, metadataSelector, type MetadataFormat, type TypeMetadata } from '../types';
+import { useMetadataPreviews } from '../metadataPreview';
+import {
+	metadataName,
+	metadataId,
+	metadataSelector,
+	type MetadataFormat,
+	type TypeMetadata,
+} from '../types';
 import { buttonClass, cardClass, feedbackClass } from '../ui';
 import { addMetadataUriIntegrity } from '../uriIntegrity';
 
@@ -18,7 +24,7 @@ const emptyMetadata: Record<MetadataFormat, TypeMetadata> = {
 		display: [{}],
 		claims: [{ path: ['vct'], mandatory: true, sd: 'never' }],
 	},
-	mso_mdoc: { doctype: '', name: '', display: [{}], claims: [] },
+	mso_mdoc: { doctype: '', display: [], claims: [] },
 };
 
 const formatControlClass =
@@ -108,12 +114,12 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	}
 
 	const title = mode === 'add' ? t('editor.create') : t('editor.edit');
-	const previewList = previews(document);
+	const previewList = useMetadataPreviews(document, t, true);
 	const documentVct = text(document && metadataId(document), t('common.notDefined'));
-	const documentName = text(document?.name, t('common.notDefined'));
+	const documentName = text(document && metadataName(document), t('common.notDefined'));
 	const documentDescription = text(document?.description, t('common.noDescription'));
 	const previewAlt = text(
-		document?.name,
+		document && metadataName(document),
 		text(document && metadataId(document), t('nav.metadata')),
 	);
 
@@ -247,7 +253,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 								{previewList.length ? (
 									<div className="mt-2 grid gap-3">
 										{previewList.map((preview) => {
-											const caption = previewCaption(preview.properties, t);
+											const caption = preview.caption;
 											return (
 												<figure
 													className="m-0"

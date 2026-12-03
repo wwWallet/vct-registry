@@ -70,11 +70,25 @@ export function getMetadata(identifier: string, signal?: AbortSignal): Promise<T
 	return requestJson(`/type-metadata?identifier=${encodeURIComponent(identifier)}`, { signal });
 }
 
-export async function getMetadataPreview(identifier: string, signal?: AbortSignal) {
+export async function getMetadataPreview(
+	identifier: string,
+	signal?: AbortSignal,
+	skipSvgTemplates = false,
+) {
 	const preview = await requestJson<{ dataUri: string | null }>(
-		`/api/type-metadata-preview?identifier=${encodeURIComponent(identifier)}`,
+		`/api/type-metadata-preview?identifier=${encodeURIComponent(identifier)}${skipSvgTemplates ? '&skipSvgTemplates=true' : ''}`,
 		{ signal },
 	);
+	return preview.dataUri;
+}
+
+export async function getDraftMetadataPreview(metadata: TypeMetadata, signal: AbortSignal) {
+	const preview = await requestJson<{ dataUri: string | null }>('/api/type-metadata/preview', {
+		method: 'POST',
+		headers: { 'Content-Type': 'application/json' },
+		body: JSON.stringify({ metadata, skipSvgTemplates: true }),
+		signal,
+	});
 	return preview.dataUri;
 }
 
