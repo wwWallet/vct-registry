@@ -4,8 +4,14 @@ import { createMetadata, getMetadataEntry, updateMetadata } from '../api/client'
 import { useAuth } from '../auth';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { JsonMetadataEditor } from '../components/JsonMetadataEditor';
-import { previewCaption, previews } from '../metadataPreview';
-import { metadataId, metadataSelector, type MetadataFormat, type TypeMetadata } from '../types';
+import { useMetadataPreviews } from '../metadataPreview';
+import {
+	metadataName,
+	metadataId,
+	metadataSelector,
+	type MetadataFormat,
+	type TypeMetadata,
+} from '../types';
 import { buttonClass, cardClass, feedbackClass } from '../ui';
 import { addMetadataUriIntegrity } from '../uriIntegrity';
 
@@ -108,11 +114,15 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	}
 
 	const title = mode === 'add' ? 'Create Metadata' : 'Edit Metadata';
-	const previewList = previews(document);
+	const previewList = useMetadataPreviews(document, true);
+
 	const documentVct = text(document && metadataId(document), 'Not defined');
-	const documentName = text(document?.name, 'Not defined');
+	const documentName = text(document && metadataName(document), 'Not defined');
 	const documentDescription = text(document?.description, 'No description provided.');
-	const previewAlt = text(document?.name, text(document && metadataId(document), 'Metadata'));
+	const previewAlt = text(
+		document && metadataName(document),
+		text(document && metadataId(document), 'Metadata'),
+	);
 
 	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
@@ -246,7 +256,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 								{previewList.length ? (
 									<div className="mt-2 grid gap-3">
 										{previewList.map((preview) => {
-											const caption = previewCaption(preview.properties);
+											const caption = preview.caption;
 											return (
 												<figure
 													className="m-0"
