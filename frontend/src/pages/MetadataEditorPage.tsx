@@ -134,7 +134,10 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 			return;
 		}
 
-		const confirmation = mode === 'add' ? t('editor.confirmCreate') : t('editor.confirmEdit');
+		let confirmation = mode === 'add' ? t('editor.confirmCreate') : t('editor.confirmEdit');
+		if (format === 'dc+sd-jwt') {
+			confirmation += ` ${t('editor.confirmIntegrity')}`;
+		}
 		if (!window.confirm(confirmation)) return;
 
 		setSaving(true);
@@ -299,7 +302,9 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 								</p>
 							</div>
 						</div>
-						<div className={feedbackClass.info}>{t('editor.integrityInfo')}</div>
+						{format === 'dc+sd-jwt' && (
+							<div className={feedbackClass.info}>{t('editor.integrityInfo')}</div>
+						)}
 						<label className="my-4 flex flex-col items-start gap-2 text-[.85rem] font-semibold">
 							{t('editor.format')}{' '}
 							{mode === 'add' ? (

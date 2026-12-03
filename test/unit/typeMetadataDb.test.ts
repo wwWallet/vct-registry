@@ -68,7 +68,11 @@ describe('type metadata database queries', () => {
 	it('builds summaries using stored identifiers and formats for both JSON representations', async () => {
 		const rows = [
 			{ identifier: 'a', format: 'dc+sd-jwt', metadata: JSON.stringify({ name: 'A' }) },
-			{ identifier: 'b', format: 'mso_mdoc', metadata: { name: 'B' } },
+			{
+				identifier: 'b',
+				format: 'mso_mdoc',
+				metadata: { doctype: 'b', display: [{ name: 'B' }] },
+			},
 		];
 		const { value } = await captureQuery(rows, getTypeMetadataList);
 		expect(value).toEqual([
