@@ -50,7 +50,7 @@ function getAllUriValues(typeMetadata: RegistryMetadata): UriWithIntegrity[] {
 		const rendering = displayEntry.rendering;
 		if (!rendering) return;
 
-		if (rendering.simple) {
+		if ('simple' in rendering && rendering.simple) {
 			addIfUriExists(rendering.simple.logo);
 			addIfUriExists(rendering.simple.background_image);
 		}

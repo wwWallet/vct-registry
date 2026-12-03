@@ -22,7 +22,9 @@ function createMetadataPreviewResolver(metadata: RegistryMetadata) {
 		httpClient: defaultHttpClient,
 		sdJwtVcRenderer,
 		customRenderer,
-		credentialDisplayArray: metadata.display,
+		...('doctype' in metadata
+			? { issuerDisplayArray: metadata.display }
+			: { credentialDisplayArray: metadata.display }),
 	});
 }
 

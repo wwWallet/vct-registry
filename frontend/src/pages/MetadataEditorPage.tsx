@@ -16,7 +16,7 @@ const emptyMetadata: Record<MetadataFormat, TypeMetadata> = {
 		display: [{}],
 		claims: [{ path: ['vct'], mandatory: true, sd: 'never' }],
 	},
-	mso_mdoc: { doctype: '', name: '', display: [{}], claims: [] },
+	mso_mdoc: { doctype: '', display: [{}], claims: [] },
 };
 
 const formatControlClass =

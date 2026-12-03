@@ -94,8 +94,12 @@ describe('Metadata formats', () => {
 
 	it('serves an mdoc schema requiring doctype', async () => {
 		const { body } = await request(app).get('/type-metadata/schema/mso_mdoc').expect(200);
-		expect(body.required).toContain('doctype');
-		expect(body.properties).not.toHaveProperty('vct');
+		expect(body.required).toEqual(['doctype']);
+		expect(body.properties.display.items.properties).toHaveProperty('background_color');
+		expect(body.properties.claims.items.properties.display.items.properties).toHaveProperty(
+			'name',
+		);
+		expect(Object.keys(body.properties).sort()).toEqual(['claims', 'display', 'doctype']);
 	});
 
 	it.each(['sdjwt', 'mdoc', 'unknown', 'constructor', 'toString'])(
@@ -110,7 +114,14 @@ describe('Metadata formats', () => {
 		'creates and persists %s metadata',
 		async (format) => {
 			const id = 'org.example.document';
-			const metadata = format === 'mso_mdoc' ? { doctype: id } : { vct: id };
+			const metadata =
+				format === 'mso_mdoc'
+					? {
+							doctype: id,
+							display: [{ name: 'Document', background_color: '#abcdef' }],
+							claims: [{ path: ['ns', 'surname'], display: [{ name: 'Surname' }] }],
+						}
+					: { vct: id };
 			await request(app)
 				.post('/api/type-metadata/create')
 				.send({ identifier: id, format, metadata })
@@ -159,7 +170,7 @@ describe('Metadata formats', () => {
 	});
 
 	it('edits mdoc using the stored format even when the request omits it', async () => {
-		const metadata = { doctype: 'org.example.document', name: 'Updated' };
+		const metadata = { doctype: 'org.example.document', display: [{ name: 'Updated' }] };
 		await request(app)
 			.post('/api/type-metadata/edit')
 			.send({ identifier: metadata.doctype, metadata })
