@@ -1,4 +1,4 @@
-import type { TypeMetadata } from './types';
+import { metadataFormat, type TypeMetadata } from './types';
 
 const algorithmNames = {
 	sha256: 'SHA-256',
@@ -58,6 +58,7 @@ async function addIntegrityValues(value: unknown): Promise<void> {
 }
 
 export async function addMetadataUriIntegrity(metadata: TypeMetadata): Promise<TypeMetadata> {
+	if (metadataFormat(metadata) === 'mso_mdoc') return metadata;
 	const result = structuredClone(metadata);
 	await addIntegrityValues(result);
 	return result;

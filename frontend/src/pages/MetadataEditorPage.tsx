@@ -4,8 +4,14 @@ import { createMetadata, getMetadataEntry, updateMetadata } from '../api/client'
 import { useAuth } from '../auth';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { JsonMetadataEditor } from '../components/JsonMetadataEditor';
-import { previewCaption, previews } from '../metadataPreview';
-import { metadataId, metadataSelector, type MetadataFormat, type TypeMetadata } from '../types';
+import { useMetadataPreviews } from '../metadataPreview';
+import {
+	metadataName,
+	metadataId,
+	metadataSelector,
+	type MetadataFormat,
+	type TypeMetadata,
+} from '../types';
 import { buttonClass, cardClass, feedbackClass } from '../ui';
 import { addMetadataUriIntegrity } from '../uriIntegrity';
 
@@ -16,7 +22,7 @@ const emptyMetadata: Record<MetadataFormat, TypeMetadata> = {
 		display: [{}],
 		claims: [{ path: ['vct'], mandatory: true, sd: 'never' }],
 	},
-	mso_mdoc: { doctype: '', name: '', display: [{}], claims: [] },
+	mso_mdoc: { doctype: '', display: [], claims: [] },
 };
 
 const formatControlClass =
@@ -108,11 +114,15 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	}
 
 	const title = mode === 'add' ? 'Create Metadata' : 'Edit Metadata';
-	const previewList = previews(document);
+	const previewList = useMetadataPreviews(document, true);
+
 	const documentVct = text(document && metadataId(document), 'Not defined');
-	const documentName = text(document?.name, 'Not defined');
+	const documentName = text(document && metadataName(document), 'Not defined');
 	const documentDescription = text(document?.description, 'No description provided.');
-	const previewAlt = text(document?.name, text(document && metadataId(document), 'Metadata'));
+	const previewAlt = text(
+		document && metadataName(document),
+		text(document && metadataId(document), 'Metadata'),
+	);
 
 	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
@@ -134,10 +144,14 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 		}
 
 		const action = mode === 'add' ? 'create' : 'update';
-		const confirmation =
+		let confirmation =
 			mode === 'add'
-				? 'Are you sure you want to create this Type Metadata entry? SHA-256 URI Integrity hashes will be added for all image links in the metadata, overwriting any existing integrity values.'
-				: 'Are you sure you want to edit this Type Metadata entry? This action is irreversible. SHA-256 URI Integrity hashes will be added for all image links in the metadata, overwriting any existing integrity values.';
+				? 'Are you sure you want to create this Type Metadata entry?'
+				: 'Are you sure you want to edit this Type Metadata entry? This action is irreversible.';
+		if (format === 'dc+sd-jwt') {
+			confirmation +=
+				' New URI integrity hashes will use SHA-256. Existing hashes will be refreshed using their current algorithm.';
+		}
 		if (!window.confirm(confirmation)) return;
 
 		setSaving(true);
@@ -242,7 +256,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 								{previewList.length ? (
 									<div className="mt-2 grid gap-3">
 										{previewList.map((preview) => {
-											const caption = previewCaption(preview.properties);
+											const caption = preview.caption;
 											return (
 												<figure
 													className="m-0"
@@ -295,11 +309,13 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 								</p>
 							</div>
 						</div>
-						<div className={feedbackClass.info}>
-							URI integrity values are calculated on submission using SHA-256.
-							Existing integrity algorithms are preserved and their values are
-							refreshed.
-						</div>
+						{format === 'dc+sd-jwt' && (
+							<div className={feedbackClass.info}>
+								URI integrity values are calculated on submission using SHA-256.
+								Existing integrity algorithms are preserved and their values are
+								refreshed.
+							</div>
+						)}
 						<label className="my-4 flex flex-col items-start gap-2 text-[.85rem] font-semibold">
 							Metadata format
 							{mode === 'add' ? (

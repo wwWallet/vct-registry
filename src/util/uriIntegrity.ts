@@ -38,6 +38,7 @@ async function getImageFromInput(input: string): Promise<Buffer> {
 }
 
 function getAllUriValues(typeMetadata: RegistryMetadata): UriWithIntegrity[] {
+	if ('doctype' in typeMetadata) return [];
 	const integrityValues: UriWithIntegrity[] = [];
 
 	const addIfUriExists = (object: UriWithIntegrity | undefined) => {
