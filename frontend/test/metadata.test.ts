@@ -28,7 +28,7 @@ vi.mock('../src/components/JsonMetadataEditor', () => ({
 
 const entries: TypeMetadata[] = [
 	{ vct: 'urn:example:pid', name: 'PID' },
-	{ doctype: 'org.example.a%2Fb&c', name: 'Document' },
+	{ doctype: 'org.example.a%2Fb&c', display: [{ name: 'Document' }] },
 ];
 const fetchMock = vi.fn();
 beforeEach(() => {
@@ -111,6 +111,7 @@ describe('React metadata integration', () => {
 				),
 			);
 			expect(markup).toContain('mso_mdoc');
+			expect(markup).toMatch(/>Name<\/dt><dd[^>]*>Document<\/dd>/);
 			expect(markup).toContain('org.example.a%2Fb&amp;c');
 			expect(markup).toContain('/edit?identifier=org.example.a%252Fb%26c');
 			expect(markup).toContain('/type-metadata?identifier=org.example.a%252Fb%26c');
