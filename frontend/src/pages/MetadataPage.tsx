@@ -1,3 +1,5 @@
+import { errorMessage, type DisplayError } from '../i18n/errors';
+import { useTranslation } from 'react-i18next';
 import { metadataId, metadataFormat, metadataSelector } from '../types';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -15,10 +17,11 @@ const label = 'm-0 text-[.74rem] font-bold tracking-[.05em] text-[var(--vct-text
 const value = 'm-0 text-[.95rem] font-semibold text-[var(--vct-text)]';
 
 export function MetadataPage({ metadata, loading, error, onMetadataChanged }: PageProps) {
+	const { t } = useTranslation();
 	const registryUrl = window.location.origin;
 	const { auth, handleAuthError } = useAuth();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const [mutationError, setMutationError] = useState('');
+	const [mutationError, setMutationError] = useState<DisplayError>(null);
 	const [deleting, setDeleting] = useState(false);
 	const requestedVct = metadataSelector(searchParams);
 	const status = searchParams.get('status');
@@ -50,15 +53,11 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 
 	async function handleDelete() {
 		if (!selected) return;
-		if (
-			!window.confirm(
-				'Are you sure you want to delete this Type Metadata entry? This action is irreversible.',
-			)
-		) {
+		if (!window.confirm(t('metadata.confirmDelete'))) {
 			return;
 		}
 
-		setMutationError('');
+		setMutationError(null);
 		setDeleting(true);
 		try {
 			await deleteMetadata(metadataId(selected));
@@ -66,9 +65,7 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 			setSearchParams({ status: 'deleted' });
 		} catch (reason) {
 			if (!handleAuthError(reason)) {
-				setMutationError(
-					reason instanceof Error ? reason.message : 'Failed to delete metadata.',
-				);
+				setMutationError(reason instanceof Error ? reason : 'errors.delete');
 			}
 		} finally {
 			setDeleting(false);
@@ -77,15 +74,14 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 
 	return (
 		<>
-			<Breadcrumbs current="Metadata" />
+			<Breadcrumbs current={t('nav.metadata')} />
 			<section className="page-shell metadata-shell flex flex-col gap-4.5">
 				<div className="page-header m-0 text-center">
 					<h2 className="m-0 text-[1.6rem] leading-[1.1] font-bold text-[var(--vct-text)]">
-						Credential Metadata
+						{t('metadata.title')}
 					</h2>
 					<p className="mx-auto mt-2.5 max-w-[60ch] text-[.95rem] leading-[1.5] text-[var(--vct-text-muted)]">
-						Explore one credential definition at a time or inspect the full registry
-						payload. This page is optimized for both quick browsing and raw JSON review.
+						{t('metadata.description')}
 					</p>
 				</div>
 				{auth.loggedIn && (
@@ -94,36 +90,35 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 							className={buttonClass('outline', 'px-4.5 py-2.5 tracking-[.01em]')}
 							to="/add"
 						>
-							Add new credential
+							{t('metadata.add')}
 						</Link>
 					</div>
 				)}
 				{status && ['created', 'updated', 'deleted'].includes(status) && (
 					<div className={feedbackClass.success} role="status">
-						{status === 'deleted'
-							? 'Successfully deleted Type Metadata.'
-							: 'Successfully saved Type Metadata.'}
+						{status === 'deleted' ? t('metadata.deleted') : t('metadata.saved')}
 					</div>
 				)}
 				{mutationError && (
 					<div className={feedbackClass.error} role="alert">
-						{mutationError}
+						{errorMessage(mutationError)}
 					</div>
 				)}
 				{error ? (
 					<div className={feedbackClass.error}>{error}</div>
 				) : loading ? (
-					<div className="text-center text-sm text-gray-500">Loading metadata…</div>
+					<div className="text-center text-sm text-gray-500">
+						{t('common.loadingMetadata')}
+					</div>
 				) : metadata.length ? (
 					<>
 						<section className={`${cardClass} metadata-selection-panel p-4.5`}>
 							<div className="mb-2.5 text-center">
 								<h3 className="mb-1.5 text-base leading-[normal] font-bold">
-									Selection
+									{t('metadata.selection')}
 								</h3>
 								<p className="m-0 text-[.88rem] leading-[normal] text-[var(--vct-text-muted)]">
-									Choose a type to inspect a single record, or switch to the
-									complete registry response.
+									{t('metadata.selectionHelp')}
 								</p>
 							</div>
 							<div className="flex items-center justify-center gap-3 max-[860px]:flex-col max-[860px]:items-stretch">
@@ -139,10 +134,10 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 											)
 										}
 									>
-										<option value="__all__">(All metadata)</option>
+										<option value="__all__">{t('metadata.allOption')}</option>
 										{metadata.map((item) => (
 											<option key={metadataId(item)} value={metadataId(item)}>
-												{item.name} ({metadataId(item)})
+												{item.name || metadataId(item)} ({metadataId(item)})
 											</option>
 										))}
 									</select>
@@ -155,7 +150,7 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 										)}
 										to={`/edit?identifier=${encodeURIComponent(metadataId(selected))}`}
 									>
-										Edit metadata
+										{t('metadata.edit')}
 									</Link>
 								)}
 							</div>
@@ -164,20 +159,20 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 							<section className={`${cardClass} metadata-sidebar p-4.5`}>
 								<div className="mb-3.5">
 									<h3 className="text-base leading-[normal] font-bold">
-										Details
+										{t('common.details')}
 									</h3>
 								</div>
 								<dl className="grid gap-2.5">
 									{selected ? (
 										<>
 											<div className={stat}>
-												<dt className={label}>Format</dt>
+												<dt className={label}>{t('common.format')}</dt>
 												<dd className={value}>
 													{metadataFormat(selected)}
 												</dd>
 											</div>
 											<div className={stat}>
-												<dt className={label}>Identifier</dt>
+												<dt className={label}>{t('common.identifier')}</dt>
 												<dd
 													className={`${value} flex items-center justify-between gap-2.5`}
 												>
@@ -186,17 +181,17 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 													</code>
 													<CopyButton
 														value={metadataId(selected)}
-														label="Copy identifier"
+														label={t('copy.identifier')}
 													/>
 												</dd>
 											</div>
 											<div className={stat}>
-												<dt className={label}>Name</dt>
+												<dt className={label}>{t('common.name')}</dt>
 												<dd className={value}>{selected.name}</dd>
 											</div>
 											{previews(selected).length > 0 && (
 												<div className={stat}>
-													<dt className={label}>Preview</dt>
+													<dt className={label}>{t('common.preview')}</dt>
 													<dd className={value}>
 														<div className="grid gap-3">
 															{previews(selected).map((preview) => (
@@ -207,14 +202,25 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 																	<img
 																		className="block h-auto w-full max-w-60 rounded-[10px] border border-[var(--vct-border)] bg-[#f3f8fa]"
 																		src={preview.uri}
-																		alt={`${selected.name || metadataId(selected)} preview`}
+																		alt={t(
+																			'common.previewAlt',
+																			{
+																				credential:
+																					selected.name ||
+																					metadataId(
+																						selected,
+																					),
+																			},
+																		)}
 																	/>
 																	{previewCaption(
 																		preview.properties,
+																		t,
 																	) && (
 																		<figcaption className="mt-1.5 text-[.78rem] font-normal text-gray-500 capitalize">
 																			{previewCaption(
 																				preview.properties,
+																				t,
 																			)}
 																		</figcaption>
 																	)}
@@ -226,7 +232,9 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 											)}
 											{selected.description && (
 												<div className={stat}>
-													<dt className={label}>Description</dt>
+													<dt className={label}>
+														{t('common.description')}
+													</dt>
 													<dd
 														className={`${value} leading-[1.45] font-medium`}
 													>
@@ -238,24 +246,31 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 									) : (
 										<>
 											<div className={stat}>
-												<dt className={label}>Showing</dt>
-												<dd className={value}>All metadata entries</dd>
+												<dt className={label}>{t('metadata.showing')}</dt>
+												<dd className={value}>
+													{t('metadata.allEntries')}
+												</dd>
 											</div>
 											<div className={stat}>
-												<dt className={label}>Total entries</dt>
+												<dt className={label}>
+													{t('metadata.totalEntries')}
+												</dt>
 												<dd className={value}>{metadata.length}</dd>
 											</div>
 										</>
 									)}
 									<div className={stat}>
-										<dt className={label}>Source</dt>
+										<dt className={label}>{t('metadata.source')}</dt>
 										<dd
 											className={`${value} flex items-center justify-between gap-2.5`}
 										>
 											<code className="break-all rounded bg-[color-mix(in_srgb,var(--vct-accent)_8%,white)] px-1 py-0.5 text-[.85em]">
 												{sourceUrl}
 											</code>
-											<CopyButton value={sourceUrl} label="Copy source" />
+											<CopyButton
+												value={sourceUrl}
+												label={t('copy.source')}
+											/>
 										</dd>
 									</div>
 								</dl>
@@ -267,7 +282,9 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 											disabled={deleting}
 											onClick={() => void handleDelete()}
 										>
-											{deleting ? 'Deleting…' : 'Delete credential'}
+											{deleting
+												? t('metadata.deleting')
+												: t('metadata.delete')}
 										</button>
 									</div>
 								)}
@@ -275,12 +292,9 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 							<section className={`${cardClass} metadata-json-panel min-w-0 p-4.5`}>
 								<div className="mb-3.5 flex items-center justify-between gap-3">
 									<h3 className="text-base leading-[normal] font-bold">
-										Raw Metadata JSON
+										{t('metadata.rawJson')}
 									</h3>
-									<CopyButton
-										value={metadataJson}
-										label="Copy raw metadata JSON"
-									/>
+									<CopyButton value={metadataJson} label={t('copy.json')} />
 								</div>
 								<pre className="code-surface m-0 max-h-160 w-full overflow-auto rounded-[10px] border border-[#e5e7eb] bg-[#f8fafc] p-3.5 font-mono text-[.85rem] leading-[1.4] text-[#1f2937]">
 									{metadataJson}
@@ -289,7 +303,7 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 						</div>
 					</>
 				) : (
-					<div className={feedbackClass.error}>No type metadata entries found.</div>
+					<div className={feedbackClass.error}>{t('metadata.empty')}</div>
 				)}
 			</section>
 		</>

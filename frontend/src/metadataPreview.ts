@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type { SvgTemplate, TypeMetadata } from './types';
 
 /**
@@ -19,11 +20,26 @@ export function previews(metadata?: TypeMetadata): SvgTemplate[] {
 	});
 }
 
-export function previewCaption(properties?: SvgTemplate['properties']): string {
+export function previewCaption(properties: SvgTemplate['properties'], t: TFunction): string {
+	const orientation = properties?.orientation;
+	const scheme = properties?.color_scheme;
+	const contrast = properties?.contrast;
 	return [
-		properties?.orientation,
-		properties?.color_scheme,
-		properties?.contrast ? `${properties.contrast} contrast` : undefined,
+		orientation === 'portrait'
+			? t('preview.portrait')
+			: orientation === 'landscape'
+				? t('preview.landscape')
+				: orientation,
+		scheme === 'light' ? t('preview.light') : scheme === 'dark' ? t('preview.dark') : scheme,
+		contrast === 'high'
+			? t('preview.highContrast')
+			: contrast === 'normal'
+				? t('preview.normalContrast')
+				: contrast === 'low'
+					? t('preview.lowContrast')
+					: contrast
+						? t('preview.contrast', { contrast })
+						: undefined,
 	]
 		.filter(Boolean)
 		.join(' · ');

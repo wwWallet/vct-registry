@@ -1,14 +1,14 @@
 # Credential Metadata Registry
 
-The wwWallet Registry is a standalone, lightweight service for publishing and managing credential type metadata across multiple formats. It currently supports [SD-JWT-based Verifiable Digital Credentials (SD-JWT VC)](https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/) (`dc+sd-jwt`) and ISO mdoc (`mso_mdoc`). Additional formats can be added by introducing a schema and registering the format with the existing endpoints.
+The wwWallet Registry is a standalone, lightweight service for publishing and managing credential metadata across multiple formats. It currently supports [SD-JWT-based Verifiable Digital Credentials (SD-JWT VC)](https://datatracker.ietf.org/doc/draft-ietf-oauth-sd-jwt-vc/) (`dc+sd-jwt`) and ISO mdoc (`mso_mdoc`). Additional formats can be added by introducing a schema and registering the format with the existing endpoints.
 
-Users can browse registered Type Metadata, while administrators can create, edit, and delete entries with live validation and visual previews.
+Users can browse registered Metadata, while administrators can create, edit, and delete entries with live validation and visual previews.
 
 ## Features
 
-- Browse registered credential type metadata
+- Browse registered credential metadata
 - View metadata in a human-friendly interface
-- Create, edit and delete Type Metadata entries
+- Create, edit and delete Metadata entries
 - Live JSON validation and preview
 - Automatic image integrity hash generation
 - REST API for metadata access
@@ -46,24 +46,24 @@ the development servers.
 
 ## Storage
 
-VC Type Metadata entries are stored in a database, in table `type_metadata`, containing columns `identifier` (the type identifier, the primary key), `format` (`dc+sd-jwt` or `mso_mdoc`), and `metadata` (a JSON object containing the type metadata).
+Credential metadata entries are stored in a database, in table `type_metadata`, containing columns `identifier` (the type identifier, the primary key), `format` (`dc+sd-jwt` or `mso_mdoc`), and `metadata` (a JSON object containing the metadata).
 
 Setting up the Registry as part of the wwWallet ecosystem provides a MariaDB database, but any database can be used.
 
 ## Security
 
-Editing Type Metadata is protected using Basic authentication. The username and password can be configured. A strong password is recommended to avoid unauthorized metadata editing.
+Editing Metadata is protected using Basic authentication. The username and password can be configured. A strong password is recommended to avoid unauthorized metadata editing.
 
 ## API
 
-| Method | Endpoint                         | Description                                                                                                                                        |
-| ------ | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET`  | `/type-metadata/all`             | Retrieve all registered metadata. Use query parameters to filter credential format results.                                                        |
-| `GET`  | `/type-metadata?identifier=...`  | Retrieve metadata for a specific type metadata identifier, vct, or doctype, specified as a query parameter.                                        |
-| `GET`  | `/type-metadata?vct=...`         | Retrieve metadata for a specific VCT                                                                                                               |
-| `GET`  | `/type-metadata/schema/{format}` | Retrieve the type metadata schema. Use `dc+sd-jwt` or its URL slug `dc_sd_jwt` for SD-JWT VC type metadata, and `mso_mdoc` for MDOC type metadata. |
-| `GET`  | `/type-metadata/list`            | List all formats as `{identifier, format, name}`                                                                                                   |
-| `GET`  | `/api/vct-list`                  | Deprecated: list SD-JWT VC types as `{vct, name}`.                                                                                                 |
+| Method | URL                              | Description                                                                                                                              |
+| ------ | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`  | `/type-metadata/all`             | Retrieve all registered metadata. Use query parameters to filter credential format results.                                              |
+| `GET`  | `/type-metadata?identifier=...`  | Retrieve metadata for a specific metadata identifier, vct, or doctype, specified as a query parameter.                                   |
+| `GET`  | `/type-metadata?vct=...`         | Retrieve metadata for a specific VCT                                                                                                     |
+| `GET`  | `/type-metadata/schema/{format}` | Retrieve the metadata schema. Use `dc+sd-jwt` or its URL slug `dc_sd_jwt` for SD-JWT VC type metadata, and `mso_mdoc` for MDOC metadata. |
+| `GET`  | `/type-metadata/list`            | List all formats as `{identifier, format, name}`                                                                                         |
+| `GET`  | `/api/vct-list`                  | Deprecated: list SD-JWT VC types as `{vct, name}`.                                                                                       |
 
 | `GET` | `/api/type-metadata-preview?identifier=...` | Render a stored metadata preview for either format. |
 | `GET` | `/api/vct-preview?vct=...` | Deprecated: render a stored SD-JWT VC preview. Use `/api/type-metadata-preview?identifier=...` instead. |
@@ -72,7 +72,7 @@ Editing Type Metadata is protected using Basic authentication. The username and 
 
 Management routes require an authenticated session obtained through `/auth/login`:
 
-| Method | Endpoint                                  |
+| Method | URL                                       |
 | ------ | ----------------------------------------- |
 | `GET`  | `/api/type-metadata/entry?identifier=...` |
 | `POST` | `/api/type-metadata/create`               |
@@ -97,9 +97,9 @@ Management routes require an authenticated session obtained through `/auth/login
 }
 ```
 
-## Adding new Type Metadata
+## Adding new Metadata
 
-Authenticated users can insert Type Metadata through the "Add new credential" page. An interactive JSON editor provides live validation and instant feedback. A live preview is provided next to the editor. SVG, PNG or JPEG images are supported, either by uploading to the public folder or from external sources. The JSON entry is validated before submission to ensure invalid type metadata is not committed. URI integrity hashes are automatically calculated for all included images.
+Authenticated users can insert Metadata through the "Add new credential" page. An interactive JSON editor provides live validation and instant feedback. A live preview is provided next to the editor. SVG, PNG or JPEG images are supported, either by uploading to the public folder or from external sources. The JSON entry is validated before submission to ensure invalid metadata is not committed. URI integrity hashes are automatically calculated for all included images.
 
 ## Pre-commit
 

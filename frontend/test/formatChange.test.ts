@@ -18,6 +18,10 @@ vi.mock('react-router-dom', () => ({
 	useNavigate: () => vi.fn(),
 	useSearchParams: () => [new URLSearchParams()],
 }));
+vi.mock('react-i18next', async (importOriginal) => ({
+	...(await importOriginal<typeof import('react-i18next')>()),
+	useTranslation: () => ({ t: (key: string) => key, i18n: { resolvedLanguage: 'en' } }),
+}));
 vi.mock('../src/auth', () => ({ useAuth: () => ({ handleAuthError: vi.fn() }) }));
 vi.mock('../src/components/JsonMetadataEditor', () => ({ JsonMetadataEditor: () => null }));
 

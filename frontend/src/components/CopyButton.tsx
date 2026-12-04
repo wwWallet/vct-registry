@@ -1,17 +1,23 @@
+import { useTranslation } from 'react-i18next';
 import { useState } from 'react';
 
 export function CopyButton({
 	value,
-	label = 'Copy',
+	label,
 	className = '',
 }: {
 	value: string;
 	label?: string;
 	className?: string;
 }) {
+	const { t } = useTranslation();
 	const [status, setStatus] = useState<'idle' | 'copied' | 'failed'>('idle');
 	const copied = status === 'copied';
-	const currentLabel = copied ? 'Copied' : status === 'failed' ? 'Copy failed' : label;
+	const currentLabel = copied
+		? t('copy.success')
+		: status === 'failed'
+			? t('copy.failed')
+			: (label ?? t('copy.label'));
 	const statusClass =
 		status === 'copied'
 			? 'border-vct-accent bg-[var(--vct-accent-soft)] text-vct-accent'

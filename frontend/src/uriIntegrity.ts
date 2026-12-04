@@ -1,3 +1,4 @@
+import { LocalizedError } from './i18n/errors';
 import type { TypeMetadata } from './types';
 
 const algorithmNames = {
@@ -21,11 +22,12 @@ async function calculateUriIntegrity(uri: string, algorithm: Algorithm): Promise
 	try {
 		response = await fetch(uri);
 	} catch (error) {
-		throw new Error(`Error fetching URL '${uri}': ${(error as Error).message}`);
+		const detail = error instanceof Error ? ` ${error.message}` : '';
+		throw new LocalizedError('errors.fetchImage', { uri }, detail.trim());
 	}
 
 	if (!response.ok) {
-		throw new Error(`Error fetching URL '${uri}': ${response.statusText}`);
+		throw new LocalizedError('errors.fetchImage', { uri }, response.statusText);
 	}
 
 	const hash = await crypto.subtle.digest(
@@ -49,7 +51,7 @@ async function addIntegrityValues(value: unknown): Promise<void> {
 		const algorithm =
 			typeof existingIntegrity === 'string' ? existingIntegrity.split('-')[0] : 'sha256';
 		if (!isAlgorithm(algorithm)) {
-			throw new Error(`Unsupported algorithm "${algorithm}" for URI "${uri}".`);
+			throw new LocalizedError('errors.unsupportedAlgorithm', { algorithm, uri });
 		}
 		value['uri#integrity'] = await calculateUriIntegrity(uri, algorithm);
 	}

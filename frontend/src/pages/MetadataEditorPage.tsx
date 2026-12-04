@@ -1,3 +1,5 @@
+import { errorMessage, type DisplayError } from '../i18n/errors';
+import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { createMetadata, getMetadataEntry, updateMetadata } from '../api/client';
@@ -35,6 +37,7 @@ function text(value: unknown, fallback: string) {
 }
 
 export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
+	const { t } = useTranslation();
 	const { handleAuthError } = useAuth();
 	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
@@ -49,9 +52,9 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	const [editorRevision, setEditorRevision] = useState(0);
 	const [loadingEntry, setLoadingEntry] = useState(mode === 'edit');
 	const [entryLoaded, setEntryLoaded] = useState(false);
-	const [loadError, setLoadError] = useState('');
+	const [loadError, setLoadError] = useState<DisplayError>(null);
 	const [saving, setSaving] = useState(false);
-	const [error, setError] = useState('');
+	const [error, setError] = useState<DisplayError>(null);
 
 	useEffect(() => {
 		editorTouched.current = false;
@@ -65,7 +68,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 		setDocument(undefined);
 		setEntryLoaded(false);
 		setLoadingEntry(true);
-		setLoadError('');
+		setLoadError(null);
 
 		void getMetadataEntry(originalIdentifier, controller.signal)
 			.then((entry) => {
@@ -78,9 +81,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 			})
 			.catch((reason: unknown) => {
 				if (!controller.signal.aborted) {
-					setLoadError(
-						reason instanceof Error ? reason.message : 'Failed to load metadata.',
-					);
+					setLoadError(reason instanceof Error ? reason : 'errors.load');
 				}
 			})
 			.finally(() => {
@@ -103,41 +104,37 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	function handleCancel(event: React.MouseEvent<HTMLAnchorElement>) {
 		if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0)
 			return;
-		if (editorTouched.current && !window.confirm('Discard your changes and leave this page?'))
-			event.preventDefault();
+		if (editorTouched.current && !window.confirm(t('editor.discard'))) event.preventDefault();
 	}
 
-	const title = mode === 'add' ? 'Create Metadata' : 'Edit Metadata';
+	const title = mode === 'add' ? t('editor.create') : t('editor.edit');
 	const previewList = previews(document);
-	const documentVct = text(document && metadataId(document), 'Not defined');
-	const documentName = text(document?.name, 'Not defined');
-	const documentDescription = text(document?.description, 'No description provided.');
-	const previewAlt = text(document?.name, text(document && metadataId(document), 'Metadata'));
+	const documentVct = text(document && metadataId(document), t('common.notDefined'));
+	const documentName = text(document?.name, t('common.notDefined'));
+	const documentDescription = text(document?.description, t('common.noDescription'));
+	const previewAlt = text(
+		document?.name,
+		text(document && metadataId(document), t('nav.metadata')),
+	);
 
 	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
-		setError('');
+		setError(null);
 
 		if (!document || validationErrors.length) {
-			setError('Fix the JSON validation errors before submitting.');
+			setError('editor.fixJson');
 			return;
 		}
 		if (typeof metadataId(document) !== 'string' || !metadataId(document).trim()) {
-			setError('The metadata document must include a non-empty identifier value.');
+			setError('editor.identifierRequired');
 			return;
 		}
 		if (mode === 'edit' && metadataId(document) !== originalIdentifier) {
-			setError(
-				'The type metadata identifier cannot be changed while editing an existing entry.',
-			);
+			setError('editor.identifierLocked');
 			return;
 		}
 
-		const action = mode === 'add' ? 'create' : 'update';
-		const confirmation =
-			mode === 'add'
-				? 'Are you sure you want to create this Type Metadata entry? SHA-256 URI Integrity hashes will be added for all image links in the metadata, overwriting any existing integrity values.'
-				: 'Are you sure you want to edit this Type Metadata entry? This action is irreversible. SHA-256 URI Integrity hashes will be added for all image links in the metadata, overwriting any existing integrity values.';
+		const confirmation = mode === 'add' ? t('editor.confirmCreate') : t('editor.confirmEdit');
 		if (!window.confirm(confirmation)) return;
 
 		setSaving(true);
@@ -151,9 +148,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 			);
 		} catch (reason) {
 			if (!handleAuthError(reason)) {
-				setError(
-					reason instanceof Error ? reason.message : `Failed to ${action} metadata.`,
-				);
+				setError(reason instanceof Error ? reason : 'errors.save');
 			}
 		} finally {
 			setSaving(false);
@@ -163,9 +158,12 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	if (mode === 'edit' && loadingEntry) {
 		return (
 			<>
-				<Breadcrumbs current={title} parent={{ label: 'Metadata', to: '/metadata' }} />
+				<Breadcrumbs
+					current={title}
+					parent={{ label: t('nav.metadata'), to: '/metadata' }}
+				/>
 				<div className="text-center text-sm text-[var(--vct-text-muted)]">
-					Loading metadata…
+					{t('common.loadingMetadata')}
 				</div>
 			</>
 		);
@@ -174,17 +172,19 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	if (mode === 'edit' && (loadError || !entryLoaded)) {
 		return (
 			<>
-				<Breadcrumbs current={title} parent={{ label: 'Metadata', to: '/metadata' }} />
+				<Breadcrumbs
+					current={title}
+					parent={{ label: t('nav.metadata'), to: '/metadata' }}
+				/>
 				<section className={`${cardClass} mx-auto max-w-150 p-6 text-center`}>
 					<h2 className="m-0 text-xl font-bold">
-						{loadError ? 'Unable to load metadata' : 'Metadata entry not found'}
+						{loadError ? t('editor.loadFailed') : t('editor.notFound')}
 					</h2>
 					<p className="mt-2 mb-4 text-sm text-[var(--vct-text-muted)]">
-						{loadError ||
-							'Select an existing type metadata entry before opening the editor.'}
+						{errorMessage(loadError) || t('editor.selectEntry')}
 					</p>
 					<Link className={buttonClass('secondary')} to="/metadata">
-						Return to metadata
+						{t('editor.return')}
 					</Link>
 				</section>
 			</>
@@ -193,18 +193,20 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 
 	return (
 		<>
-			<Breadcrumbs current={title} parent={{ label: 'Metadata', to: '/metadata' }} />
+			<Breadcrumbs current={title} parent={{ label: t('nav.metadata'), to: '/metadata' }} />
 			<section className="page-shell flex flex-col gap-4.5">
 				<div className="page-header text-center">
 					<h2 className="m-0 text-[1.6rem] leading-[1.1] font-bold">
 						{mode === 'add'
-							? 'Create Credential Metadata'
-							: `Edit ${text(editorInitialValue.name, `${originalIdentifier} Type Metadata`)}`}
+							? t('editor.createTitle')
+							: t('editor.editTitle', {
+									credential: text(editorInitialValue.name, originalIdentifier),
+								})}
 					</h2>
 					<p className="mx-auto mt-2.5 max-w-[60ch] text-[.95rem] leading-[1.5] text-[var(--vct-text-muted)]">
 						{mode === 'add'
-							? 'Create a new registry entry by defining the type identifier and supplying its full metadata document.'
-							: 'Review and update the selected registry entry, then save the latest metadata to the registry.'}
+							? t('editor.createDescription')
+							: t('editor.editDescription')}
 					</p>
 				</div>
 
@@ -212,18 +214,18 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 					<aside className={`${cardClass} p-4.5`}>
 						<div className="mb-3.5">
 							<h3 className="m-0 mb-1.5 text-base leading-[normal] font-bold">
-								Details
+								{t('common.details')}
 							</h3>
 							<p className="m-0 text-[.88rem] text-[var(--vct-text-muted)]">
 								{mode === 'add'
-									? 'Define the credential identity and preview how the metadata card will render.'
-									: 'Review the selected credential metadata and its current preview while editing.'}
+									? t('editor.createDetails')
+									: t('editor.editDetails')}
 							</p>
 						</div>
 						<div className="grid gap-2.5">
 							<div className={editorStat}>
 								<p className="m-0 text-[.74rem] font-bold tracking-[.05em] text-[var(--vct-text-muted)] uppercase">
-									Identifier
+									{t('common.identifier')}
 								</p>
 								<code className="mt-1 block w-fit max-w-full break-all rounded-sm bg-[var(--vct-accent-soft)] px-1 py-0.5 text-[.8rem]">
 									{documentVct}
@@ -231,18 +233,18 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 							</div>
 							<div className={editorStat}>
 								<p className="m-0 text-[.74rem] font-bold tracking-[.05em] text-[var(--vct-text-muted)] uppercase">
-									Name
+									{t('common.name')}
 								</p>
 								<p className="mt-1 mb-0 text-sm font-semibold">{documentName}</p>
 							</div>
 							<div className={editorStat}>
 								<p className="m-0 text-[.74rem] font-bold tracking-[.05em] text-[var(--vct-text-muted)] uppercase">
-									Preview
+									{t('common.preview')}
 								</p>
 								{previewList.length ? (
 									<div className="mt-2 grid gap-3">
 										{previewList.map((preview) => {
-											const caption = previewCaption(preview.properties);
+											const caption = previewCaption(preview.properties, t);
 											return (
 												<figure
 													className="m-0"
@@ -251,7 +253,9 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 													<img
 														className="block h-auto w-full max-w-60 rounded-[10px] border border-[var(--vct-border)] bg-[#f3f8fa]"
 														src={preview.uri}
-														alt={`${previewAlt} preview`}
+														alt={t('common.previewAlt', {
+															credential: previewAlt,
+														})}
 													/>
 													{caption && (
 														<figcaption className="mt-1.5 text-[.78rem] text-gray-500 capitalize">
@@ -264,13 +268,13 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 									</div>
 								) : (
 									<p className="mt-1 mb-0 text-sm text-[var(--vct-text-muted)]">
-										No preview available.
+										{t('common.noPreview')}
 									</p>
 								)}
 							</div>
 							<div className={editorStat}>
 								<p className="m-0 text-[.74rem] font-bold tracking-[.05em] text-[var(--vct-text-muted)] uppercase">
-									Description
+									{t('common.description')}
 								</p>
 								<p className="mt-1 mb-0 text-sm leading-[1.45] font-medium text-[var(--vct-text)]">
 									{documentDescription}
@@ -286,33 +290,27 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 						<div className="mb-3.5 flex flex-wrap items-start justify-between gap-3">
 							<div>
 								<h3 className="m-0 text-base leading-[normal] font-bold">
-									Metadata JSON
+									{t('editor.json')}
 								</h3>
 								<p className="mt-1.5 mb-0 text-[.88rem] text-[var(--vct-text-muted)]">
 									{mode === 'add'
-										? 'Edit the full type metadata document directly.'
-										: 'Update the full type metadata document directly.'}
+										? t('editor.createJsonHelp')
+										: t('editor.editJsonHelp')}
 								</p>
 							</div>
 						</div>
-						<div className={feedbackClass.info}>
-							URI integrity values are calculated on submission using SHA-256.
-							Existing integrity algorithms are preserved and their values are
-							refreshed.
-						</div>
+						<div className={feedbackClass.info}>{t('editor.integrityInfo')}</div>
 						<label className="my-4 flex flex-col items-start gap-2 text-[.85rem] font-semibold">
-							Metadata format
+							{t('editor.format')}{' '}
 							{mode === 'add' ? (
 								<select
-									aria-label="Metadata format"
+									aria-label={t('editor.format')}
 									className={`${formatControlClass} cursor-pointer outline-none transition-[border-color,box-shadow] hover:border-[var(--vct-border-strong)] focus:border-vct-accent focus:ring-3 focus:ring-[var(--vct-accent-ring)]`}
 									value={format}
 									onChange={(event) => {
 										if (
 											editorTouched.current &&
-											!window.confirm(
-												'Changing the metadata format will erase all current content. Continue?',
-											)
+											!window.confirm(t('editor.changeFormat'))
 										)
 											return;
 										editorTouched.current = false;
@@ -342,9 +340,9 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 						{validationErrors.length > 0 && (
 							<div className={`${feedbackClass.error} mt-2`} role="status">
 								<p className="m-0 text-[.85rem] font-semibold">
-									Fix {validationErrors.length} validation{' '}
-									{validationErrors.length === 1 ? 'error' : 'errors'} before
-									submitting:
+									{t('editor.validationErrors', {
+										count: validationErrors.length,
+									})}
 								</p>
 								<ul className="mt-1.5 mb-0 list-disc space-y-1 pl-5 text-[.82rem]">
 									{validationErrors.map((message, index) => (
@@ -361,7 +359,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 
 						{error && (
 							<p className={feedbackClass.error} role="alert">
-								{error}
+								{errorMessage(error)}
 							</p>
 						)}
 
@@ -375,7 +373,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 										: '/metadata'
 								}
 							>
-								Cancel
+								{t('common.cancel')}
 							</Link>
 							<button
 								type="submit"
@@ -383,10 +381,10 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 								disabled={saving || !document || validationErrors.length > 0}
 							>
 								{saving
-									? 'Saving…'
+									? t('editor.saving')
 									: mode === 'add'
-										? 'Create Metadata'
-										: 'Submit Changes'}
+										? t('editor.create')
+										: t('editor.submit')}
 							</button>
 						</div>
 					</form>

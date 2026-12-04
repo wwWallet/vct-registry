@@ -1,11 +1,46 @@
+import { LocalizedError } from '../i18n/errors';
 import { metadataId, metadataFormat } from '../types';
 import type { AuthState, TypeMetadata, MetadataFormat, MetadataEntry } from '../types';
 
-class RequestError extends Error {
+const apiErrorKeys = {
+	missing_identifier: 'errors.missingIdentifier',
+	invalid_identifier: 'errors.invalidIdentifier',
+	unknown_identifier: 'errors.unknownIdentifier',
+	invalid_format: 'errors.invalidFormat',
+	identifier_already_exists: 'errors.identifierExists',
+	missing_metadata: 'errors.missingMetadata',
+	invalid_metadata: 'errors.invalidMetadata',
+	identifier_mismatch: 'errors.identifierMismatch',
+	uri_integrity_mismatch: 'errors.integrityMismatch',
+	metadata_too_large: 'errors.metadataTooLarge',
+	creation_failed: 'errors.creationFailed',
+	immutable_format: 'errors.immutableFormat',
+	multiple_metadata_updated: 'errors.multipleUpdated',
+	multiple_metadata_deleted: 'errors.multipleDeleted',
+	preview_generation_failed: 'errors.previewFailed',
+	conflicting_query: 'errors.conflictingQuery',
+} as const;
+
+class RequestError extends LocalizedError {
 	readonly status: number;
 
-	constructor(message: string, status: number) {
-		super(message);
+	constructor(message: string | undefined, status: number, code?: string) {
+		const key =
+			code && Object.hasOwn(apiErrorKeys, code)
+				? apiErrorKeys[code as keyof typeof apiErrorKeys]
+				: 'errors.requestFailed';
+		// Keep server diagnostics for validation/integrity errors and unknown failures.
+		const detail =
+			key === 'errors.requestFailed' ||
+			[
+				'invalid_metadata',
+				'uri_integrity_mismatch',
+				'metadata_too_large',
+				'preview_generation_failed',
+			].includes(code ?? '')
+				? message
+				: undefined;
+		super(key, { status }, detail);
 		this.status = status;
 	}
 }
@@ -15,8 +50,9 @@ async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
 	if (!response.ok) {
 		const body = await response.json().catch(() => null);
 		throw new RequestError(
-			body?.message ?? `Request failed with status ${response.status}.`,
+			typeof body?.message === 'string' ? body.message : undefined,
 			response.status,
+			typeof body?.error === 'string' ? body.error : undefined,
 		);
 	}
 	return response.json() as Promise<T>;
@@ -62,12 +98,12 @@ export async function login(username: string, password: string): Promise<AuthSta
 	});
 
 	if (!response.ok) {
-		throw new Error('Invalid username or password.');
+		throw new LocalizedError('auth.invalidCredentials');
 	}
 
 	const auth = await getAuthState();
 	if (!auth.loggedIn) {
-		throw new Error('The session could not be established. Please try again.');
+		throw new LocalizedError('auth.sessionFailed');
 	}
 	return auth;
 }
@@ -75,7 +111,7 @@ export async function login(username: string, password: string): Promise<AuthSta
 export async function logout(): Promise<void> {
 	const response = await fetch('/auth/logout', { credentials: 'include' });
 	if (!response.ok) {
-		throw new Error('Logout failed. Please try again.');
+		throw new LocalizedError('auth.logoutRetry');
 	}
 }
 
