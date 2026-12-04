@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 interface BreadcrumbsProps {
@@ -6,15 +7,16 @@ interface BreadcrumbsProps {
 }
 
 export function Breadcrumbs({ current, parent }: BreadcrumbsProps) {
+	const { t } = useTranslation();
 	return (
-		<nav className="breadcrumbs mb-4.5" aria-label="Breadcrumb">
+		<nav className="breadcrumbs mb-4.5" aria-label={t('nav.breadcrumb')}>
 			<ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm text-[var(--vct-text-muted)]">
 				<li className="inline-flex items-center gap-2 after:text-[var(--vct-border-strong)] after:content-['/']">
 					<Link
 						className="text-[var(--vct-text-muted)] no-underline hover:text-[var(--vct-text)] hover:underline hover:underline-offset-3"
 						to="/"
 					>
-						Home
+						{t('nav.home')}
 					</Link>
 				</li>
 				{parent && (

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { metadataId, metadataFormat } from '../types';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -5,12 +6,16 @@ import { getMetadataPreview } from '../api/client';
 import type { TypeMetadata } from '../types';
 
 export function MetadataCard({ metadata }: { metadata: TypeMetadata }) {
+	const { t } = useTranslation();
 	const [previewDataUri, setPreviewDataUri] = useState<string | null>(null);
 
 	useEffect(() => {
 		const controller = new AbortController();
+		setPreviewDataUri(null);
 		void getMetadataPreview(metadataId(metadata), controller.signal)
-			.then(setPreviewDataUri)
+			.then((dataUri) => {
+				if (!controller.signal.aborted) setPreviewDataUri(dataUri);
+			})
 			.catch(() => undefined);
 		return () => controller.abort();
 	}, [metadataId(metadata)]);
@@ -25,7 +30,9 @@ export function MetadataCard({ metadata }: { metadata: TypeMetadata }) {
 					<img
 						className="block size-full bg-[#f3f8fa] object-cover object-top"
 						src={previewDataUri}
-						alt={`${metadata.name || metadataId(metadata)} preview`}
+						alt={t('common.previewAlt', {
+							credential: metadata.name || metadataId(metadata),
+						})}
 						loading="lazy"
 					/>
 				) : (
@@ -38,13 +45,13 @@ export function MetadataCard({ metadata }: { metadata: TypeMetadata }) {
 				)}
 			</div>
 			<h3 className="m-0 text-base leading-[normal] font-bold text-[var(--vct-text)]">
-				{metadata.name || metadataId(metadata) || 'Unnamed credential'}
+				{metadata.name || metadataId(metadata) || t('common.unnamedCredential')}
 			</h3>
 			<p className="m-0 break-all font-mono text-[.8rem] leading-[normal] text-[var(--vct-text-muted)]">
 				{metadataFormat(metadata)} · {metadataId(metadata)}
 			</p>
 			<p className="m-0 line-clamp-3 flex-1 text-[.9rem] leading-[normal] text-[var(--vct-text-muted)]">
-				{metadata.description || 'No description provided.'}
+				{metadata.description || t('common.noDescription')}
 			</p>
 		</Link>
 	);

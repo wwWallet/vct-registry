@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { getDraftMetadataPreview, getMetadataPreview } from './api/client';
 import { metadataId } from './types';
+import type { TFunction } from 'i18next';
 import type { SvgTemplate, TypeMetadata } from './types';
 
 /**
@@ -24,6 +25,7 @@ export function previews(metadata?: TypeMetadata): SvgTemplate[] {
 
 export function useMetadataPreviews(
 	metadata: TypeMetadata | undefined,
+	t: TFunction,
 	draft = false,
 ): Array<SvgTemplate & { caption: string }> {
 	const templates = previews(metadata);
@@ -53,18 +55,35 @@ export function useMetadataPreviews(
 
 	const result = templates.map((template) => ({
 		...template,
-		caption: ['SVG preview', previewCaption(template.properties)].filter(Boolean).join(' · '),
+		caption: [t('preview.svg'), previewCaption(template.properties, t)]
+			.filter(Boolean)
+			.join(' · '),
 	}));
 	if (rendered && rendered.metadata === metadata)
-		result.push({ uri: rendered.uri, caption: 'Display preview' });
+		result.push({ uri: rendered.uri, caption: t('preview.display') });
 	return result;
 }
 
-export function previewCaption(properties?: SvgTemplate['properties']): string {
+export function previewCaption(properties: SvgTemplate['properties'], t: TFunction): string {
+	const orientation = properties?.orientation;
+	const scheme = properties?.color_scheme;
+	const contrast = properties?.contrast;
 	return [
-		properties?.orientation,
-		properties?.color_scheme,
-		properties?.contrast ? `${properties.contrast} contrast` : undefined,
+		orientation === 'portrait'
+			? t('preview.portrait')
+			: orientation === 'landscape'
+				? t('preview.landscape')
+				: orientation,
+		scheme === 'light' ? t('preview.light') : scheme === 'dark' ? t('preview.dark') : scheme,
+		contrast === 'high'
+			? t('preview.highContrast')
+			: contrast === 'normal'
+				? t('preview.normalContrast')
+				: contrast === 'low'
+					? t('preview.lowContrast')
+					: contrast
+						? t('preview.contrast', { contrast })
+						: undefined,
 	]
 		.filter(Boolean)
 		.join(' · ');

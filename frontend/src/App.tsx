@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from './auth';
@@ -17,6 +18,7 @@ const MetadataEditorPage = lazy(() =>
 );
 
 export default function App() {
+	const { t } = useTranslation();
 	const { metadata, loading, error, handleMetadataChanged } = useRegistryMetadata();
 
 	return (
@@ -46,9 +48,7 @@ export default function App() {
 								path="add"
 								element={
 									<Suspense
-										fallback={
-											<LoadingFallback label="Loading metadata editor…" />
-										}
+										fallback={<LoadingFallback label={t('editor.loading')} />}
 									>
 										<MetadataEditorPage
 											mode="add"
@@ -61,9 +61,7 @@ export default function App() {
 								path="edit"
 								element={
 									<Suspense
-										fallback={
-											<LoadingFallback label="Loading metadata editor…" />
-										}
+										fallback={<LoadingFallback label={t('editor.loading')} />}
 									>
 										<MetadataEditorPage
 											mode="edit"

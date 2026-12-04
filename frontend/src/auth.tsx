@@ -7,7 +7,7 @@ interface AuthContextValue {
 	auth: AuthState;
 	checking: boolean;
 	loginOpen: boolean;
-	notice: string;
+	notice: boolean;
 	/** The session expired on the current page; stays set until the user logs in or navigates. */
 	sessionExpired: boolean;
 	updateAuth: (auth: AuthState) => void;
@@ -24,14 +24,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 	const [auth, setAuth] = useState<AuthState>({ loggedIn: false, username: '' });
 	const [checkedRoute, setCheckedRoute] = useState('');
 	const [loginOpen, setLoginOpen] = useState(false);
-	const [notice, setNotice] = useState('');
+	const [notice, setNotice] = useState(false);
 	const [sessionExpired, setSessionExpired] = useState(false);
 	const checking = checkedRoute !== routeKey;
 
 	const updateAuth = useCallback((nextAuth: AuthState) => {
 		setAuth(nextAuth);
 		if (nextAuth.loggedIn) {
-			setNotice('');
+			setNotice(false);
 			setSessionExpired(false);
 		}
 	}, []);
@@ -40,7 +40,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 	const expireSession = useCallback(() => {
 		setAuth({ loggedIn: false, username: '' });
-		setNotice('Session expired. Log in again.');
+		setNotice(true);
 		setSessionExpired(true);
 		setLoginOpen(true);
 	}, []);

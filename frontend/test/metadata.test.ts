@@ -1,3 +1,4 @@
+import { i18n } from '../src/i18n/index';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -31,7 +32,8 @@ const entries: TypeMetadata[] = [
 	{ doctype: 'org.example.a%2Fb&c', display: [{ name: 'Document' }] },
 ];
 const fetchMock = vi.fn();
-beforeEach(() => {
+beforeEach(async () => {
+	await i18n.changeLanguage('en');
 	vi.stubGlobal('window', { location: { origin: 'https://registry.example' } });
 	vi.stubGlobal('fetch', fetchMock);
 	fetchMock.mockResolvedValue({ ok: true, json: async () => ({}) });
