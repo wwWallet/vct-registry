@@ -3,6 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router-dom';
 import { i18n } from '../src/i18n/index';
 import { getAllMetadata } from '../src/api/client';
+import { errorMessage } from '../src/i18n/errors';
 import { UsagePage } from '../src/pages/UsagePage';
 import { MetadataPage } from '../src/pages/MetadataPage';
 
@@ -67,6 +68,33 @@ describe('localized registry content', () => {
 				}),
 			}),
 		);
-		await expect(getAllMetadata()).rejects.toThrow('Η εγγραφή μεταδεδομένων δεν βρέθηκε.');
+		const error = await getAllMetadata().catch((reason: unknown) => reason);
+		expect(error).toBeInstanceOf(Error);
+		if (!(error instanceof Error)) throw new Error('Expected request error');
+		expect(errorMessage(error)).toBe('Η εγγραφή μεταδεδομένων δεν βρέθηκε.');
+		await i18n.changeLanguage('en');
+		expect(errorMessage(error)).toBe('The metadata entry was not found.');
+	});
+	it('preserves server diagnostics when translating an existing validation error', async () => {
+		vi.stubGlobal(
+			'fetch',
+			vi.fn().mockResolvedValue({
+				ok: false,
+				status: 400,
+				json: async () => ({
+					error: 'invalid_metadata',
+					message: 'claims[0].path is required',
+				}),
+			}),
+		);
+		const error = await getAllMetadata().catch((reason: unknown) => reason);
+		if (!(error instanceof Error)) throw new Error('Expected request error');
+		expect(errorMessage(error)).toBe(
+			'Το έγγραφο μεταδεδομένων δεν είναι έγκυρο. claims[0].path is required',
+		);
+		await i18n.changeLanguage('en');
+		expect(errorMessage(error)).toBe(
+			'The metadata document is invalid. claims[0].path is required',
+		);
 	});
 });

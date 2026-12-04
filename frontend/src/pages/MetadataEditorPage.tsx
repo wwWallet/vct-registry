@@ -1,3 +1,4 @@
+import { errorMessage, type DisplayError } from '../i18n/errors';
 import { useTranslation } from 'react-i18next';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -36,7 +37,7 @@ function text(value: unknown, fallback: string) {
 }
 
 export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
-	const { t, i18n } = useTranslation();
+	const { t } = useTranslation();
 	const { handleAuthError } = useAuth();
 	const navigate = useNavigate();
 	const [searchParams] = useSearchParams();
@@ -51,9 +52,9 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	const [editorRevision, setEditorRevision] = useState(0);
 	const [loadingEntry, setLoadingEntry] = useState(mode === 'edit');
 	const [entryLoaded, setEntryLoaded] = useState(false);
-	const [loadError, setLoadError] = useState('');
+	const [loadError, setLoadError] = useState<DisplayError>(null);
 	const [saving, setSaving] = useState(false);
-	const [error, setError] = useState('');
+	const [error, setError] = useState<DisplayError>(null);
 
 	useEffect(() => {
 		editorTouched.current = false;
@@ -67,7 +68,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 		setDocument(undefined);
 		setEntryLoaded(false);
 		setLoadingEntry(true);
-		setLoadError('');
+		setLoadError(null);
 
 		void getMetadataEntry(originalIdentifier, controller.signal)
 			.then((entry) => {
@@ -80,7 +81,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 			})
 			.catch((reason: unknown) => {
 				if (!controller.signal.aborted) {
-					setLoadError(reason instanceof Error ? reason.message : i18n.t('errors.load'));
+					setLoadError(reason instanceof Error ? reason : 'errors.load');
 				}
 			})
 			.finally(() => {
@@ -118,18 +119,18 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 
 	async function handleSubmit(event: React.FormEvent) {
 		event.preventDefault();
-		setError('');
+		setError(null);
 
 		if (!document || validationErrors.length) {
-			setError(t('editor.fixJson'));
+			setError('editor.fixJson');
 			return;
 		}
 		if (typeof metadataId(document) !== 'string' || !metadataId(document).trim()) {
-			setError(t('editor.identifierRequired'));
+			setError('editor.identifierRequired');
 			return;
 		}
 		if (mode === 'edit' && metadataId(document) !== originalIdentifier) {
-			setError(t('editor.identifierLocked'));
+			setError('editor.identifierLocked');
 			return;
 		}
 
@@ -147,7 +148,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 			);
 		} catch (reason) {
 			if (!handleAuthError(reason)) {
-				setError(reason instanceof Error ? reason.message : t('errors.save'));
+				setError(reason instanceof Error ? reason : 'errors.save');
 			}
 		} finally {
 			setSaving(false);
@@ -180,7 +181,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 						{loadError ? t('editor.loadFailed') : t('editor.notFound')}
 					</h2>
 					<p className="mt-2 mb-4 text-sm text-[var(--vct-text-muted)]">
-						{(loadError ? loadError : '') || t('editor.selectEntry')}
+						{errorMessage(loadError) || t('editor.selectEntry')}
 					</p>
 					<Link className={buttonClass('secondary')} to="/metadata">
 						{t('editor.return')}
@@ -358,7 +359,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 
 						{error && (
 							<p className={feedbackClass.error} role="alert">
-								{error}
+								{errorMessage(error)}
 							</p>
 						)}
 

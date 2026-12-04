@@ -1,4 +1,4 @@
-import { i18n } from '../i18n/index';
+import { LocalizedError } from '../i18n/errors';
 import { metadataId, metadataFormat } from '../types';
 import type { AuthState, TypeMetadata, MetadataFormat, MetadataEntry } from '../types';
 
@@ -21,7 +21,7 @@ const apiErrorKeys = {
 	conflicting_query: 'errors.conflictingQuery',
 } as const;
 
-class RequestError extends Error {
+class RequestError extends LocalizedError {
 	readonly status: number;
 
 	constructor(message: string | undefined, status: number, code?: string) {
@@ -40,8 +40,7 @@ class RequestError extends Error {
 			].includes(code ?? '')
 				? message
 				: undefined;
-		const translated = i18n.t(key, { status });
-		super(detail ? `${translated} ${detail}` : translated);
+		super(key, { status }, detail);
 		this.status = status;
 	}
 }
@@ -99,12 +98,12 @@ export async function login(username: string, password: string): Promise<AuthSta
 	});
 
 	if (!response.ok) {
-		throw new Error(i18n.t('auth.invalidCredentials'));
+		throw new LocalizedError('auth.invalidCredentials');
 	}
 
 	const auth = await getAuthState();
 	if (!auth.loggedIn) {
-		throw new Error(i18n.t('auth.sessionFailed'));
+		throw new LocalizedError('auth.sessionFailed');
 	}
 	return auth;
 }
@@ -112,7 +111,7 @@ export async function login(username: string, password: string): Promise<AuthSta
 export async function logout(): Promise<void> {
 	const response = await fetch('/auth/logout', { credentials: 'include' });
 	if (!response.ok) {
-		throw new Error(i18n.t('auth.logoutRetry'));
+		throw new LocalizedError('auth.logoutRetry');
 	}
 }
 

@@ -1,3 +1,4 @@
+import { errorMessage, type DisplayError } from '../i18n/errors';
 import { useTranslation } from 'react-i18next';
 import { useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth';
@@ -26,7 +27,7 @@ export function AuthControls() {
 	const pendingMenuFocus = useRef<number | null>(null);
 	const [menuOpen, setMenuOpen] = useState(false);
 	const [submitting, setSubmitting] = useState(false);
-	const [error, setError] = useState('');
+	const [error, setError] = useState<DisplayError>(null);
 
 	useEffect(() => {
 		const dialog = dialogRef.current;
@@ -84,12 +85,12 @@ export function AuthControls() {
 
 	useEffect(() => {
 		if (!notice || auth.loggedIn) return;
-		setError(notice ? t('auth.sessionExpired') : '');
-	}, [auth.loggedIn, notice, t]);
+		setError(notice ? 'auth.sessionExpired' : null);
+	}, [auth.loggedIn, notice]);
 
 	async function handleLogin(event: React.FormEvent<HTMLFormElement>) {
 		event.preventDefault();
-		setError('');
+		setError(null);
 		setSubmitting(true);
 		const formElement = event.currentTarget;
 		const form = new FormData(formElement);
@@ -102,7 +103,7 @@ export function AuthControls() {
 			formElement.reset();
 			closeLogin();
 		} catch (reason) {
-			setError(reason instanceof Error ? reason.message : t('auth.loginFailed'));
+			setError(reason instanceof Error ? reason : 'auth.loginFailed');
 		} finally {
 			setSubmitting(false);
 		}
@@ -114,7 +115,7 @@ export function AuthControls() {
 			await logout();
 			updateAuth({ loggedIn: false, username: '' });
 		} catch (reason) {
-			setError(reason instanceof Error ? reason.message : t('auth.logoutFailed'));
+			setError(reason instanceof Error ? reason : 'auth.logoutFailed');
 			openLogin();
 		}
 	}
@@ -178,7 +179,7 @@ export function AuthControls() {
 						'px-5 hover:-translate-y-px max-[520px]:min-h-9.5 max-[520px]:px-3.5',
 					)}
 					onClick={() => {
-						setError(notice ? t('auth.sessionExpired') : '');
+						setError(notice ? 'auth.sessionExpired' : null);
 						openLogin();
 					}}
 				>
@@ -193,7 +194,7 @@ export function AuthControls() {
 				onCancel={closeLogin}
 				onClose={() => {
 					formRef.current?.reset();
-					setError('');
+					setError(null);
 					closeLogin();
 				}}
 				onClick={(event) => {
@@ -239,7 +240,7 @@ export function AuthControls() {
 							className={`${feedbackClass.error} my-1 py-2 pr-2.5 pl-2.5 text-[.8rem]`}
 							role="alert"
 						>
-							{error}
+							{errorMessage(error)}
 						</p>
 					)}
 					<div className="mt-1.5 flex justify-end gap-2">

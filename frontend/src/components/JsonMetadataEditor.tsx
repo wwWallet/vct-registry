@@ -1,3 +1,4 @@
+import { errorMessage, type DisplayError } from '../i18n/errors';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { useEffect, useRef, useState } from 'react';
@@ -58,7 +59,7 @@ export function JsonMetadataEditor({
 	// Keep the same editor instance across language changes, including its unsaved text.
 	const instance = useRef(i18n).current;
 	const containerRef = useRef<HTMLDivElement>(null);
-	const [setupError, setSetupError] = useState('');
+	const [setupError, setSetupError] = useState<DisplayError>(null);
 
 	useEffect(() => {
 		const container = containerRef.current;
@@ -66,7 +67,7 @@ export function JsonMetadataEditor({
 		let disposed = false;
 		let editor: JSONEditor | undefined;
 		let validationRevision = 0;
-		setSetupError('');
+		setSetupError(null);
 		onChange(undefined);
 		onValidationChange([instance.t('editor.validating')]);
 
@@ -134,9 +135,7 @@ export function JsonMetadataEditor({
 			})
 			.catch((reason: unknown) => {
 				if (!disposed) {
-					setSetupError(
-						reason instanceof Error ? reason.message : instance.t('editor.initFailed'),
-					);
+					setSetupError(reason instanceof Error ? reason : 'editor.initFailed');
 					onValidationChange([instance.t('editor.cannotInitialize')]);
 				}
 			});
@@ -165,7 +164,7 @@ export function JsonMetadataEditor({
 			/>
 			{setupError && (
 				<p className="mt-2 mb-0 text-sm text-vct-danger" role="alert">
-					{setupError}
+					{errorMessage(setupError)}
 				</p>
 			)}
 		</>

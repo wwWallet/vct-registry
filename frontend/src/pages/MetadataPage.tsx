@@ -1,3 +1,4 @@
+import { errorMessage, type DisplayError } from '../i18n/errors';
 import { useTranslation } from 'react-i18next';
 import { metadataId, metadataFormat, metadataSelector } from '../types';
 import { useEffect, useMemo, useState } from 'react';
@@ -20,7 +21,7 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 	const registryUrl = window.location.origin;
 	const { auth, handleAuthError } = useAuth();
 	const [searchParams, setSearchParams] = useSearchParams();
-	const [mutationError, setMutationError] = useState('');
+	const [mutationError, setMutationError] = useState<DisplayError>(null);
 	const [deleting, setDeleting] = useState(false);
 	const requestedVct = metadataSelector(searchParams);
 	const status = searchParams.get('status');
@@ -56,7 +57,7 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 			return;
 		}
 
-		setMutationError('');
+		setMutationError(null);
 		setDeleting(true);
 		try {
 			await deleteMetadata(metadataId(selected));
@@ -64,7 +65,7 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 			setSearchParams({ status: 'deleted' });
 		} catch (reason) {
 			if (!handleAuthError(reason)) {
-				setMutationError(reason instanceof Error ? reason.message : t('errors.delete'));
+				setMutationError(reason instanceof Error ? reason : 'errors.delete');
 			}
 		} finally {
 			setDeleting(false);
@@ -100,7 +101,7 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 				)}
 				{mutationError && (
 					<div className={feedbackClass.error} role="alert">
-						{mutationError}
+						{errorMessage(mutationError)}
 					</div>
 				)}
 				{error ? (
