@@ -12,8 +12,7 @@ RUN apt-get update && apt-get install -y \
 	&& rm -rf /var/lib/apt/lists/*
 
 RUN yarn cache clean \
-	&& yarn install --frozen-lockfile --network-concurrency 1 \
-	&& yarn --cwd frontend install --frozen-lockfile
+	&& yarn install --frozen-lockfile --network-concurrency 1
 
 COPY . .
 RUN yarn build \
