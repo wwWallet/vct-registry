@@ -55,7 +55,6 @@ export async function getTypeMetadataList(
 	const rows = await knex('type_metadata').select('identifier', 'format', 'metadata');
 	return rows.map((row) => {
 		const metadata = parseMetadata(row.metadata);
-		console.log('Parsed metadata for identifier', row.identifier, ':', metadata);
 		const name = 'doctype' in metadata ? metadata.display?.[0]?.name : metadata.name;
 		return { identifier: row.identifier, format: row.format, name };
 	});
