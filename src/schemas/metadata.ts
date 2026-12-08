@@ -1,36 +1,9 @@
-import { CredentialMetadataSchema, SvgTemplateEntry, TypeMetadata } from 'wallet-common';
+import { CredentialMetadataSchema, TypeMetadata } from 'wallet-common';
 import { z } from 'zod';
 
-const mdocDisplayEntry = CredentialMetadataSchema.shape.display.unwrap().element.extend({
-	rendering: z
-		.object({
-			svg_templates: z.array(SvgTemplateEntry.omit({ 'uri#integrity': true })).optional(),
-		})
-		.optional(),
-});
-
-export const MsoMdocTypeMetadata = z
-	.object({
-		doctype: z.string().nonempty('Doctype cannot be empty'),
-		...CredentialMetadataSchema.shape,
-		display: z.array(mdocDisplayEntry).optional(),
-	})
-	.strip() // remove unknown fields but don't error
-	.superRefine((val, ctx) => {
-		const ids = new Set<string>();
-		val.claims?.forEach((c, i) => {
-			if (c.svg_id) {
-				if (ids.has(c.svg_id)) {
-					ctx.addIssue({
-						code: z.ZodIssueCode.custom,
-						message: `svg_id "${c.svg_id}" must be unique within the type metadata`,
-						path: ['claims', i, 'svg_id'],
-					});
-				}
-				ids.add(c.svg_id);
-			}
-		});
-	});
+export const MsoMdocTypeMetadata = CredentialMetadataSchema.safeExtend({
+	doctype: z.string().nonempty('Doctype cannot be empty'),
+}).strip(); // remove unknown fields but don't error
 /** ---------- Exported Types ---------- */
 export type MsoMdocTypeMetadata = z.infer<typeof MsoMdocTypeMetadata>;
 

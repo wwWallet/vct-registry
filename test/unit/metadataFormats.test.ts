@@ -9,6 +9,7 @@ import {
 	getTypeMetadataEntry,
 	updateTypeMetadataByIdentifier,
 } from '../../src/db/typeMetadata';
+import { MsoMdocTypeMetadata } from '../../src/schemas/metadata';
 
 vi.mock('../../src/server', () => ({ db: {} }));
 
@@ -38,6 +39,51 @@ beforeEach(() => {
 });
 
 describe('Metadata formats', () => {
+	it('rejects an empty mdoc display array', () => {
+		expect(
+			MsoMdocTypeMetadata.safeParse({
+				doctype: 'org.example.document',
+				display: [],
+			}).success,
+		).toBe(false);
+	});
+
+	it('rejects case-insensitive duplicate mdoc display locales', () => {
+		const result = MsoMdocTypeMetadata.safeParse({
+			doctype: 'org.example.document',
+			display: [
+				{ name: 'Document', locale: 'en-US' },
+				{ name: 'Document duplicate', locale: 'en-us' },
+			],
+		});
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			expect(result.error.issues[0]).toMatchObject({
+				message: 'Duplicate display locale "en-us"',
+				path: ['display', 1, 'locale'],
+			});
+		}
+	});
+
+	it.each([
+		['invalid', [{ path: ['given_name'], svg_id: '1-invalid' }], ['claims', 0, 'svg_id']],
+		[
+			'duplicate',
+			[
+				{ path: ['given_name'], svg_id: 'name' },
+				{ path: ['family_name'], svg_id: 'name' },
+			],
+			['claims', 1, 'svg_id'],
+		],
+	] as const)('rejects %s mdoc SVG identifiers', (_case, claims, path) => {
+		const result = MsoMdocTypeMetadata.safeParse({
+			doctype: 'org.example.document',
+			claims,
+		});
+		expect(result.success).toBe(false);
+		if (!result.success) expect(result.error.issues[0].path).toEqual(path);
+	});
+
 	it.each(['create', 'edit', 'delete'])(
 		'uses generic identifier errors for %s',
 		async (operation) => {
