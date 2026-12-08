@@ -9,6 +9,7 @@ import {
 	getTypeMetadataEntry,
 	updateTypeMetadataByIdentifier,
 } from '../../src/db/typeMetadata';
+import { MsoMdocTypeMetadata } from '../../src/schemas/metadata';
 
 vi.mock('../../src/server', () => ({ db: {} }));
 
@@ -38,6 +39,51 @@ beforeEach(() => {
 });
 
 describe('Metadata formats', () => {
+	it('rejects an empty mdoc display array', () => {
+		expect(
+			MsoMdocTypeMetadata.safeParse({
+				doctype: 'org.example.document',
+				display: [],
+			}).success,
+		).toBe(false);
+	});
+
+	it('rejects case-insensitive duplicate mdoc display locales', () => {
+		const result = MsoMdocTypeMetadata.safeParse({
+			doctype: 'org.example.document',
+			display: [
+				{ name: 'Document', locale: 'en-US' },
+				{ name: 'Document duplicate', locale: 'en-us' },
+			],
+		});
+		expect(result.success).toBe(false);
+		if (!result.success) {
+			expect(result.error.issues[0]).toMatchObject({
+				message: 'Duplicate display locale "en-us"',
+				path: ['display', 1, 'locale'],
+			});
+		}
+	});
+
+	it.each([
+		['invalid', [{ path: ['given_name'], svg_id: '1-invalid' }], ['claims', 0, 'svg_id']],
+		[
+			'duplicate',
+			[
+				{ path: ['given_name'], svg_id: 'name' },
+				{ path: ['family_name'], svg_id: 'name' },
+			],
+			['claims', 1, 'svg_id'],
+		],
+	] as const)('rejects %s mdoc SVG identifiers', (_case, claims, path) => {
+		const result = MsoMdocTypeMetadata.safeParse({
+			doctype: 'org.example.document',
+			claims,
+		});
+		expect(result.success).toBe(false);
+		if (!result.success) expect(result.error.issues[0].path).toEqual(path);
+	});
+
 	it.each(['create', 'edit', 'delete'])(
 		'uses generic identifier errors for %s',
 		async (operation) => {
@@ -94,8 +140,13 @@ describe('Metadata formats', () => {
 
 	it('serves an mdoc schema requiring doctype', async () => {
 		const { body } = await request(app).get('/type-metadata/schema/mso_mdoc').expect(200);
-		expect(body.required).toContain('doctype');
-		expect(body.properties).not.toHaveProperty('vct');
+		expect(body.required).toEqual(['doctype']);
+		expect(JSON.stringify(body)).not.toContain('uri#integrity');
+		expect(body.properties.display.items.properties).toHaveProperty('background_color');
+		expect(body.properties.claims.items.properties.display.items.properties).toHaveProperty(
+			'name',
+		);
+		expect(Object.keys(body.properties).sort()).toEqual(['claims', 'display', 'doctype']);
 	});
 
 	it.each(['sdjwt', 'mdoc', 'unknown', 'constructor', 'toString'])(
@@ -110,7 +161,14 @@ describe('Metadata formats', () => {
 		'creates and persists %s metadata',
 		async (format) => {
 			const id = 'org.example.document';
-			const metadata = format === 'mso_mdoc' ? { doctype: id } : { vct: id };
+			const metadata =
+				format === 'mso_mdoc'
+					? {
+							doctype: id,
+							display: [{ name: 'Document', background_color: '#abcdef' }],
+							claims: [{ path: ['ns', 'surname'], display: [{ name: 'Surname' }] }],
+						}
+					: { vct: id };
 			await request(app)
 				.post('/api/type-metadata/create')
 				.send({ identifier: id, format, metadata })
@@ -159,7 +217,7 @@ describe('Metadata formats', () => {
 	});
 
 	it('edits mdoc using the stored format even when the request omits it', async () => {
-		const metadata = { doctype: 'org.example.document', name: 'Updated' };
+		const metadata = { doctype: 'org.example.document', display: [{ name: 'Updated' }] };
 		await request(app)
 			.post('/api/type-metadata/edit')
 			.send({ identifier: metadata.doctype, metadata })

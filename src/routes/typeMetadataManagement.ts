@@ -255,7 +255,9 @@ typeMetadataManagementRouter.post('/preview', async (req, res) => {
 	}
 
 	try {
-		const dataUri = await getMetadataPreviewDataUri(metadata);
+		const dataUri = await getMetadataPreviewDataUri(metadata, {
+			skipSvgTemplates: req.body.skipSvgTemplates === true,
+		});
 		res.json({ dataUri });
 	} catch (error) {
 		return res.status(400).json({
