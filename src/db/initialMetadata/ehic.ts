@@ -43,7 +43,6 @@ export const ehicMetadata = {
 		},
 		{
 			path: ['jti'],
-			mandatory: true,
 			sd: 'never',
 		},
 		{
