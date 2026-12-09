@@ -38,7 +38,6 @@ export const pda1Metadata = {
 		},
 		{
 			path: ['jti'],
-			mandatory: true,
 			sd: 'never',
 		},
 		{
