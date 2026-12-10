@@ -1,5 +1,8 @@
 import dotenv from 'dotenv';
+import { getBranding } from '../src/brandingHtml.cjs';
 dotenv.config({ quiet: true });
+
+export const branding = getBranding(process.env);
 
 export const config = {
 	url: process.env.URL || 'http://localhost:8097',

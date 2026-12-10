@@ -19,6 +19,10 @@ export default defineConfig(
 	eslint.configs.recommended,
 	...tseslint.configs.recommended,
 	{
+		files: ['**/*.cjs'],
+		languageOptions: { sourceType: 'commonjs' },
+	},
+	{
 		files: typescriptFiles,
 		languageOptions: {
 			globals: {
