@@ -12,6 +12,8 @@ const navClass = ({ isActive }: { isActive: boolean }) =>
 
 export function Layout() {
 	const { t } = useTranslation();
+	const brandName =
+		document.querySelector<HTMLMetaElement>('meta[name="brand-name"]')?.content || 'wwWallet';
 	return (
 		<div>
 			<a
@@ -33,11 +35,11 @@ export function Layout() {
 							<img
 								className="block size-10.5 shrink-0"
 								src="/images/logo.svg"
-								alt="wwWallet logo"
+								alt="Registry logo"
 							/>
 							<div className="min-w-0">
 								<p className="mb-0.5 text-[.72rem] font-bold tracking-[.08em] text-vct-accent uppercase">
-									wwWallet
+									{brandName}
 								</p>
 								<h1 className="m-0 text-[1.45rem] leading-[1.15] font-bold text-[var(--vct-text)] max-[520px]:text-xl">
 									Registry

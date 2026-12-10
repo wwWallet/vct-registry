@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-vct-accent: #048ba8;
+  --color-vct-accent: var(--vct-accent);
   --color-vct-danger: #9f2f2f;
   --color-vct-success: #17603f;
   --shadow-vct: 0 10px 30px rgba(29, 42, 34, 0.06);
@@ -9,7 +9,7 @@
 
 @layer base {
   :root {
-    --vct-accent: #048ba8;
+    --vct-accent: var(--brand-color, #048ba8);
     --vct-accent-strong: color-mix(in srgb, var(--vct-accent) 68%, black);
     --vct-accent-soft: color-mix(in srgb, var(--vct-accent) 10%, white);
     --vct-accent-faint: color-mix(in srgb, var(--vct-accent) 5%, white);
