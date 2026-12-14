@@ -2,7 +2,11 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
-import { getBranding, renderBrandingHtml } from '../src/brandingHtml';
+import { createRequire } from 'node:module';
+
+const { getBranding, renderBrandingHtml } = createRequire(import.meta.url)(
+	'../src/brandingHtml.ts',
+) as typeof import('../src/brandingHtml.ts');
 
 export default defineConfig(({ mode }) => {
 	const env = loadEnv(mode, path.resolve(import.meta.dirname, '..'), '');
