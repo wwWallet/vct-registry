@@ -2,6 +2,7 @@ import { diplomaMetadata } from './initialMetadata/diploma';
 import { ehicMetadata } from './initialMetadata/ehic';
 import { pda1Metadata } from './initialMetadata/pda1';
 import { pidMetadata } from './initialMetadata/pid';
+import { pidMdocMetadata } from './initialMetadata/pidMdoc';
 import { porMetadata } from './initialMetadata/por';
 
 export const initialDbContent = [
@@ -24,5 +25,9 @@ export const initialDbContent = [
 	{
 		urn: porMetadata.vct,
 		metadata: porMetadata,
+	},
+	{
+		urn: pidMdocMetadata.doctype,
+		metadata: pidMdocMetadata,
 	},
 ];
