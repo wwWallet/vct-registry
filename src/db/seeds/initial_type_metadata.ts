@@ -10,7 +10,7 @@ export async function seed(knex: Knex): Promise<void> {
 		await knex('type_metadata').insert({
 			identifier: entry.urn,
 			metadata: entry.metadata,
-			format: 'dc+sd-jwt',
+			format: 'doctype' in entry.metadata ? 'mso_mdoc' : 'dc+sd-jwt',
 		});
 	}
 }
