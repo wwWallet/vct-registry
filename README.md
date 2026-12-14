@@ -43,6 +43,11 @@ The React development proxy uses `URL` from the registry's root `.env` and targe
 `http://localhost:8097` by default. To use a different backend, change `URL` and restart
 the development servers.
 
+## Branding
+
+To customize a deployment, set `BRAND_NAME` and `BRAND_PRIMARY_COLOR` (e.g. `"#0057b8"`) in the
+registry's `.env` or deployment environment, then restart the server.
+
 ## Storage
 
 Credential metadata entries are stored in a database, in table `type_metadata`, containing columns `identifier` (the type identifier, the primary key), `format` (`dc+sd-jwt` or `mso_mdoc`), and `metadata` (a JSON object containing the metadata).
