@@ -1,7 +1,7 @@
-import { CredentialMetadataSchema, TypeMetadata } from 'wallet-common';
+import { MsoMdocCredentialMetadataSchema, TypeMetadata } from 'wallet-common';
 import { z } from 'zod';
 
-export const MsoMdocTypeMetadata = CredentialMetadataSchema.safeExtend({
+export const MsoMdocTypeMetadata = MsoMdocCredentialMetadataSchema.safeExtend({
 	doctype: z.string().nonempty('Doctype cannot be empty'),
 }).strip(); // remove unknown fields but don't error
 /** ---------- Exported Types ---------- */
