@@ -66,22 +66,20 @@ describe('Metadata formats', () => {
 	});
 
 	it.each([
-		['invalid', [{ path: ['given_name'], svg_id: '1-invalid' }], ['claims', 0, 'svg_id']],
+		['invalid', [{ path: ['given_name'], svg_id: '1-invalid' }]],
 		[
 			'duplicate',
 			[
 				{ path: ['given_name'], svg_id: 'name' },
 				{ path: ['family_name'], svg_id: 'name' },
 			],
-			['claims', 1, 'svg_id'],
 		],
-	] as const)('rejects %s mdoc SVG identifiers', (_case, claims, path) => {
-		const result = MsoMdocTypeMetadata.safeParse({
+	] as const)('removes %s mdoc SVG identifiers and preserves claims', (_case, claims) => {
+		const result = MsoMdocTypeMetadata.parse({
 			doctype: 'org.example.document',
 			claims,
 		});
-		expect(result.success).toBe(false);
-		if (!result.success) expect(result.error.issues[0].path).toEqual(path);
+		expect(result.claims).toEqual(claims.map(({ path }) => ({ path })));
 	});
 
 	it.each(['create', 'edit', 'delete'])(
