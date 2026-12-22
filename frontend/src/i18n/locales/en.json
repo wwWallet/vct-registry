@@ -111,8 +111,9 @@
     "fixJson": "Fix the JSON validation errors before submitting.",
     "identifierRequired": "The metadata document must include a non-empty identifier value.",
     "identifierLocked": "The metadata identifier cannot be changed while editing an existing entry.",
-    "confirmCreate": "Are you sure you want to create this Metadata entry? SHA-256 URI Integrity hashes will be added for all image links in the metadata, overwriting any existing integrity values.",
-    "confirmEdit": "Are you sure you want to edit this Metadata entry? This action is irreversible. SHA-256 URI Integrity hashes will be added for all image links in the metadata, overwriting any existing integrity values.",
+    "confirmCreate": "Are you sure you want to create this Metadata entry?",
+    "confirmEdit": "Are you sure you want to edit this Metadata entry? This action is irreversible.",
+    "confirmIntegrity": "New URI integrity hashes will use SHA-256. Existing hashes will be refreshed using their current algorithm.",
     "loadFailed": "Unable to load metadata",
     "notFound": "Metadata entry not found",
     "selectEntry": "Select an existing metadata entry before opening the editor.",
@@ -161,6 +162,8 @@
     "oneHelp": "For any format, use <code>{{identifier}}</code> (or <code>id</code>). Add <code>{{mdoc}}</code> or <code>{{sdjwt}}</code> to constrain the format. The <code>vct</code> parameter selects SD-JWT VC metadata; <code>doctype</code> selects mdoc metadata. Conflicting selectors return HTTP 400. No match returns HTTP 404."
   },
   "preview": {
+    "svg": "SVG preview",
+    "display": "Display preview",
     "portrait": "portrait",
     "landscape": "landscape",
     "light": "light",

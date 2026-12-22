@@ -14,15 +14,18 @@ const DEFAULT_LANGS = ['en-US'];
 
 export type MetadataPreviewOptions = {
 	preferredLangs?: string[];
+	skipSvgTemplates?: boolean;
 	preferredProperties?: SvgTemplateProperties;
 };
 
-function createMetadataPreviewResolver(metadata: RegistryMetadata) {
+function createMetadataPreviewResolver(metadata: RegistryMetadata, skipSvgTemplates = false) {
 	return dataUriResolver({
 		httpClient: defaultHttpClient,
-		sdJwtVcRenderer,
+		sdJwtVcRenderer: skipSvgTemplates ? undefined : sdJwtVcRenderer,
 		customRenderer,
-		credentialDisplayArray: metadata.display,
+		...('doctype' in metadata
+			? { issuerDisplayArray: metadata.display }
+			: { credentialDisplayArray: metadata.display }),
 	});
 }
 
@@ -30,7 +33,7 @@ export async function getMetadataPreviewDataUri(
 	metadata: RegistryMetadata,
 	options: MetadataPreviewOptions = {},
 ): Promise<string | null> {
-	const resolve = createMetadataPreviewResolver(metadata);
+	const resolve = createMetadataPreviewResolver(metadata, options.skipSvgTemplates);
 
 	return resolve(undefined, options.preferredLangs ?? DEFAULT_LANGS, options.preferredProperties);
 }

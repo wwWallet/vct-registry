@@ -32,6 +32,10 @@ export function metadataId(metadata: TypeMetadata): string {
 	return metadata.vct ?? metadata.doctype;
 }
 
+export function metadataName(metadata: TypeMetadata): string | undefined {
+	return 'doctype' in metadata ? metadata.display?.[0]?.name : metadata.name;
+}
+
 export function metadataFormat(metadata: TypeMetadata): MetadataFormat {
 	return typeof metadata.vct === 'string' ? 'dc+sd-jwt' : 'mso_mdoc';
 }
