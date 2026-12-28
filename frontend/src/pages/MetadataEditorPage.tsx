@@ -21,10 +21,19 @@ const emptyMetadata: Record<MetadataFormat, TypeMetadata> = {
 	'dc+sd-jwt': {
 		vct: '',
 		name: '',
-		display: [{}],
+		display: [{ name: 'Example Credential', locale: 'en-US' }],
 		claims: [{ path: ['vct'], mandatory: true, sd: 'never' }],
 	},
-	mso_mdoc: { doctype: '', display: [], claims: [] },
+	mso_mdoc: {
+		doctype: '',
+		display: [{ name: 'Example Document', locale: 'en-US' }],
+		claims: [
+			{
+				path: ['org.example.document', 'family_name'],
+				display: [{ name: 'Family Name', locale: 'en-US' }],
+			},
+		],
+	},
 };
 
 const formatControlClass =

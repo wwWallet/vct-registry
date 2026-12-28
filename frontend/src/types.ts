@@ -11,7 +11,7 @@ interface MetadataFields {
 	name?: string;
 	description?: string;
 	display?: Array<{
-		lang?: string;
+		locale?: string;
 		name?: string;
 		description?: string;
 		rendering?: { svg_templates?: SvgTemplate[] };
