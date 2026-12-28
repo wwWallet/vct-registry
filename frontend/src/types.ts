@@ -11,7 +11,7 @@ interface MetadataFields {
 	name?: string;
 	description?: string;
 	display?: Array<{
-		lang?: string;
+		locale?: string;
 		name?: string;
 		description?: string;
 		rendering?: { svg_templates?: SvgTemplate[] };
@@ -30,6 +30,10 @@ export interface MetadataEntry {
 
 export function metadataId(metadata: TypeMetadata): string {
 	return metadata.vct ?? metadata.doctype;
+}
+
+export function metadataName(metadata: TypeMetadata): string | undefined {
+	return 'doctype' in metadata ? metadata.display?.[0]?.name : metadata.name;
 }
 
 export function metadataFormat(metadata: TypeMetadata): MetadataFormat {

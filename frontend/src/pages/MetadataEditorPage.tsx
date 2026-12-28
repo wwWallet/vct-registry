@@ -6,8 +6,14 @@ import { createMetadata, getMetadataEntry, updateMetadata } from '../api/client'
 import { useAuth } from '../auth';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { JsonMetadataEditor } from '../components/JsonMetadataEditor';
-import { previewCaption, previews } from '../metadataPreview';
-import { metadataId, metadataSelector, type MetadataFormat, type TypeMetadata } from '../types';
+import { useMetadataPreviews } from '../metadataPreview';
+import {
+	metadataName,
+	metadataId,
+	metadataSelector,
+	type MetadataFormat,
+	type TypeMetadata,
+} from '../types';
 import { buttonClass, cardClass, feedbackClass } from '../ui';
 import { addMetadataUriIntegrity } from '../uriIntegrity';
 
@@ -15,10 +21,19 @@ const emptyMetadata: Record<MetadataFormat, TypeMetadata> = {
 	'dc+sd-jwt': {
 		vct: '',
 		name: '',
-		display: [{}],
+		display: [{ name: 'Example Credential', locale: 'en-US' }],
 		claims: [{ path: ['vct'], mandatory: true, sd: 'never' }],
 	},
-	mso_mdoc: { doctype: '', name: '', display: [{}], claims: [] },
+	mso_mdoc: {
+		doctype: '',
+		display: [{ name: 'Example Document', locale: 'en-US' }],
+		claims: [
+			{
+				path: ['org.example.document', 'family_name'],
+				display: [{ name: 'Family Name', locale: 'en-US' }],
+			},
+		],
+	},
 };
 
 const formatControlClass =
@@ -108,12 +123,12 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 	}
 
 	const title = mode === 'add' ? t('editor.create') : t('editor.edit');
-	const previewList = previews(document);
+	const previewList = useMetadataPreviews(document, t, true);
 	const documentVct = text(document && metadataId(document), t('common.notDefined'));
-	const documentName = text(document?.name, t('common.notDefined'));
+	const documentName = text(document && metadataName(document), t('common.notDefined'));
 	const documentDescription = text(document?.description, t('common.noDescription'));
 	const previewAlt = text(
-		document?.name,
+		document && metadataName(document),
 		text(document && metadataId(document), t('nav.metadata')),
 	);
 
@@ -134,7 +149,10 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 			return;
 		}
 
-		const confirmation = mode === 'add' ? t('editor.confirmCreate') : t('editor.confirmEdit');
+		let confirmation = mode === 'add' ? t('editor.confirmCreate') : t('editor.confirmEdit');
+		if (format === 'dc+sd-jwt') {
+			confirmation += ` ${t('editor.confirmIntegrity')}`;
+		}
 		if (!window.confirm(confirmation)) return;
 
 		setSaving(true);
@@ -244,7 +262,7 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 								{previewList.length ? (
 									<div className="mt-2 grid gap-3">
 										{previewList.map((preview) => {
-											const caption = previewCaption(preview.properties, t);
+											const caption = preview.caption;
 											return (
 												<figure
 													className="m-0"
@@ -299,7 +317,9 @@ export function MetadataEditorPage({ mode, onSaved }: MetadataEditorPageProps) {
 								</p>
 							</div>
 						</div>
-						<div className={feedbackClass.info}>{t('editor.integrityInfo')}</div>
+						{format === 'dc+sd-jwt' && (
+							<div className={feedbackClass.info}>{t('editor.integrityInfo')}</div>
+						)}
 						<label className="my-4 flex flex-col items-start gap-2 text-[.85rem] font-semibold">
 							{t('editor.format')}{' '}
 							{mode === 'add' ? (

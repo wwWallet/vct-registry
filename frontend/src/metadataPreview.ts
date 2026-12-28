@@ -1,3 +1,6 @@
+import { useEffect, useState } from 'react';
+import { getDraftMetadataPreview, getMetadataPreview } from './api/client';
+import { metadataId } from './types';
 import type { TFunction } from 'i18next';
 import type { SvgTemplate, TypeMetadata } from './types';
 
@@ -18,6 +21,47 @@ export function previews(metadata?: TypeMetadata): SvgTemplate[] {
 				template && typeof template === 'object' && typeof template.uri === 'string',
 		);
 	});
+}
+
+export function useMetadataPreviews(
+	metadata: TypeMetadata | undefined,
+	t: TFunction,
+	draft = false,
+): Array<SvgTemplate & { caption: string }> {
+	const templates = previews(metadata);
+	const [rendered, setRendered] = useState<{ metadata: TypeMetadata; uri: string } | null>(null);
+
+	useEffect(() => {
+		if (!metadata?.display?.length) return;
+		const controller = new AbortController();
+		const timer = setTimeout(
+			() => {
+				const request = draft
+					? getDraftMetadataPreview(metadata, controller.signal)
+					: getMetadataPreview(metadataId(metadata), controller.signal, true);
+				void request
+					.catch(() => null)
+					.then((uri) => {
+						if (!controller.signal.aborted && uri) setRendered({ metadata, uri });
+					});
+			},
+			draft ? 300 : 0,
+		);
+		return () => {
+			clearTimeout(timer);
+			controller.abort();
+		};
+	}, [metadata, draft]);
+
+	const result = templates.map((template) => ({
+		...template,
+		caption: [t('preview.svg'), previewCaption(template.properties, t)]
+			.filter(Boolean)
+			.join(' · '),
+	}));
+	if (rendered && rendered.metadata === metadata)
+		result.push({ uri: rendered.uri, caption: t('preview.display') });
+	return result;
 }
 
 export function previewCaption(properties: SvgTemplate['properties'], t: TFunction): string {

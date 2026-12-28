@@ -1,13 +1,13 @@
 import { errorMessage, type DisplayError } from '../i18n/errors';
 import { useTranslation } from 'react-i18next';
-import { metadataId, metadataFormat, metadataSelector } from '../types';
+import { metadataName, metadataId, metadataFormat, metadataSelector } from '../types';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { deleteMetadata } from '../api/client';
 import { useAuth } from '../auth';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { CopyButton } from '../components/CopyButton';
-import { previewCaption, previews } from '../metadataPreview';
+import { useMetadataPreviews } from '../metadataPreview';
 import type { TypeMetadata } from '../types';
 import { buttonClass, cardClass, feedbackClass } from '../ui';
 
@@ -29,6 +29,8 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 		() => metadata.find((item) => metadataId(item) === requestedVct),
 		[metadata, requestedVct],
 	);
+	const previewList = useMetadataPreviews(selected, t);
+
 	const selectedVct = selected ? metadataId(selected) : '__all__';
 	const payload = selectedVct === '__all__' ? metadata : selected;
 	const metadataJson = JSON.stringify(payload ?? null, null, 2);
@@ -137,7 +139,7 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 										<option value="__all__">{t('metadata.allOption')}</option>
 										{metadata.map((item) => (
 											<option key={metadataId(item)} value={metadataId(item)}>
-												{item.name || metadataId(item)} ({metadataId(item)})
+												{metadataName(item)} ({metadataId(item)})
 											</option>
 										))}
 									</select>
@@ -187,14 +189,17 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 											</div>
 											<div className={stat}>
 												<dt className={label}>{t('common.name')}</dt>
-												<dd className={value}>{selected.name}</dd>
+												<dd className={value}>
+													{metadataName(selected) ||
+														t('common.notDefined')}
+												</dd>
 											</div>
-											{previews(selected).length > 0 && (
+											{previewList.length > 0 && (
 												<div className={stat}>
 													<dt className={label}>{t('common.preview')}</dt>
 													<dd className={value}>
 														<div className="grid gap-3">
-															{previews(selected).map((preview) => (
+															{previewList.map((preview) => (
 																<figure
 																	className="m-0"
 																	key={preview.uri}
@@ -206,22 +211,18 @@ export function MetadataPage({ metadata, loading, error, onMetadataChanged }: Pa
 																			'common.previewAlt',
 																			{
 																				credential:
-																					selected.name ||
+																					metadataName(
+																						selected,
+																					) ||
 																					metadataId(
 																						selected,
 																					),
 																			},
 																		)}
 																	/>
-																	{previewCaption(
-																		preview.properties,
-																		t,
-																	) && (
+																	{preview.caption && (
 																		<figcaption className="mt-1.5 text-[.78rem] font-normal text-gray-500 capitalize">
-																			{previewCaption(
-																				preview.properties,
-																				t,
-																			)}
+																			{preview.caption}
 																		</figcaption>
 																	)}
 																</figure>

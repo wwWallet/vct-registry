@@ -7,8 +7,6 @@ import {
 	getTypeMetadataList,
 } from '../db/typeMetadata';
 import { db } from '../server';
-import { TypeMetadata } from 'wallet-common';
-import { z } from 'zod';
 import schemaRouter from './schema';
 
 /** /type-metadata */
@@ -96,21 +94,6 @@ typeMetadataRouter.get('/all', async (req, res) => {
 	res.json(
 		format === undefined ? await getAllTypeMetadata(db) : await getAllTypeMetadata(db, format),
 	);
-});
-
-/**
- * GET /type-metadata/schema
- * Returns the JSON schema for type metadata,
- * based on the Zod schema defined in wallet-common.
- */
-typeMetadataRouter.get('/schema', (_req, res) => {
-	const typeMetadataSchema = z.toJSONSchema(TypeMetadata, {
-		target: 'draft-07',
-		io: 'output',
-	});
-	delete typeMetadataSchema.$schema;
-
-	res.json(typeMetadataSchema);
 });
 
 export default typeMetadataRouter;

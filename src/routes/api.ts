@@ -68,6 +68,7 @@ apiRouter.get('/type-metadata-preview', async (req, res) => {
 	}
 	const dataUri = await getMetadataPreviewDataUri(metadata, {
 		preferredProperties: { orientation: 'landscape' },
+		...(req.query.skipSvgTemplates === 'true' && { skipSvgTemplates: true }),
 	});
 	res.json({ dataUri });
 });
