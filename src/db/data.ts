@@ -26,8 +26,11 @@ export const initialDbContent = [
 		urn: porMetadata.vct,
 		metadata: porMetadata,
 	},
-	{
+];
+
+export const additionalMetadata = {
+	pidMdoc: {
 		urn: pidMdocMetadata.doctype,
 		metadata: pidMdocMetadata,
 	},
-];
+};
